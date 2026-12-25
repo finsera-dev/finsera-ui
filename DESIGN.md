@@ -2,6 +2,8 @@
 
 Een dashboard is een werkplek voor een accountant of kantoormedewerker, geen etalage. Dat bepaalt alles hieronder. Bij twijfel wint de regel die het cijfer sneller leesbaar of betrouwbaarder maakt.
 
+> Dit document beschrijft de oude stijl (`fs-`). De principes gelden ook voor v2; wat daar anders is, staat onderaan bij "Versie 2".
+
 ## Principes
 
 1. **Cijfers eerst.** De belangrijkste waarde is het grootste element op de kaart. Decoratie concurreert nooit met data.
@@ -171,3 +173,18 @@ Nederlands, "je" tegen de gebruiker, korte zinnen. Een knop is een werkwoord (`D
 - Kale elementen stylen (`button { … }`): gebruik de `fs-`-klassen.
 - Gradiënten, gloed, emoji als icoon, meer dan één accentkleur.
 - Een eigen variant van een bestaand onderdeel. Past het niet, verbeter het onderdeel hier en laat alle dashboards meeprofiteren.
+
+## Versie 2
+
+`v2/` is de stijl van het kantoorplatform en de Boekassistent. Een boekhouder werkt er de hele dag in, wisselt tussen klanten en apps en mag zich nooit in de klant vergissen. Daaruit volgt:
+
+- **Een kader dat zegt waar je bent.** Bovenbalk, rail en actiebalk vormen samen één diep gekleurd kader; het werk ligt erin als een blad. Elke app heeft één eigen kleur (kantoor groen, Boekassistent blauw, Jaarrekening paars, Finsera grijs). Binnen het blad is kleur schaars.
+- **Vaste betekenis.** Limoen: jij bent aan zet. Rood: het blokkeert. Amber: let op. Die drie zijn in elke app gelijk en staan nooit zonder teken of tekst.
+- **De klant staat er altijd.** Naam en KvK in de bovenbalk, groot in een bevestiging, en in de tekst van de knop die iets vastlegt. Namen breken af over regels en worden niet afgekapt.
+- **Handelingen op één plek.** Onderin, rechts, met één hoofdknop. Kan die nu niet, dan is hij gestippeld en staat de reden ernaast.
+- **Stuk en boeking naast elkaar.** Nummers op het stuk en in de boeking verwijzen naar elkaar. Wordt het smal, dan wijkt eerst de wachtrij en pas daarna de boeking.
+- **Dicht, maar leesbaar.** Basismaat 14 px, tabelrijen 40 px, cijfers op gelijke breedte. Op een telefoon worden knoppen en velden 44 px hoog en gaat invoer naar 16 px.
+- **Smal is geen tweede ontwerp.** Dezelfde html: onder 1280 px klapt rechts in, onder 1024 px links, onder 600 px gaan de onderdelen naar onderen. Tabellen meten het werkvlak en niet het scherm. De pagina schuift nooit opzij, ook niet bij 400 % zoom.
+- **Afdrukken is licht** en laat het kader weg. In hoog contrast krijgt wat gekozen is de systeemkleur. Beweging is hooguit 120 ms en vervalt als iemand dat heeft ingesteld.
+
+Lettertype: Hanken Grotesk (OFL-1.1, licentie in `v2/lettertype/OFL.txt`), zelf gehost, zodat er geen verzoek naar een derde partij gaat.

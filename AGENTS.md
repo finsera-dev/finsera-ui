@@ -2,6 +2,27 @@
 
 Dit bestand is voor jou als je een Finsera-dashboard bouwt of wijzigt. Volg het letterlijk. De mensen achter het project hebben één herkenbare stijl nodig in alle dashboards; jouw eigen smaak is hier niet gevraagd.
 
+## Versie 2 (`v2/`, klassen `fk-`)
+
+Sinds december 2026 staat naast de oude stijl een tweede versie: het ontwerp van het kantoorplatform en de Boekassistent. Beide leven naast elkaar. **Kies per app, niet per onderdeel:**
+
+| App | Versie |
+|---|---|
+| Kantoorplatform (`finsera-kern`), Boekassistent | v2, `fk-` |
+| Jaarrekening en andere dashboards | de oude bestanden in de root, `fs-`, tot Tomas anders beslist |
+
+De bestanden in de root (`tokens.css`, `components.css`, `*.js`) veranderen niet door werk aan v2. Voor v2 geldt alles in dit bestand, met deze verschillen:
+
+1. Lees `v2/ONDERDELEN.md` (html per onderdeel) en `v2/index.html` (levend voorbeeld). Klassen beginnen met `fk-`, tokens met `--fk-`.
+2. Laad `finsera-ui/v2/tokens.css` en dan `finsera-ui/v2/components.css`; `<html data-app="kantoor|boekassistent|jaarrekening|finsera">` en `<body class="fk-basis">`. Het lettertype zit erbij: laad niets van Google Fonts.
+3. Kleur in de schil is de kleur van de app. De huisstijl van een kantoor komt alleen op het inlogscherm en in het logo.
+4. Limoen (`fk-knop--hoofd`) is "jij bent aan zet": hooguit één per scherm. Een knop die iets vastlegt, noemt de klant. Enter opent alleen; vastleggen is een klik of ⌘↵.
+5. Kan een handeling niet, gebruik dan `aria-disabled="true"` met de reden ernaast, niet een knop die verdwijnt. Voor een functie die er nog niet is, maak je geen knop.
+6. Onbekend is "nog niet gemeld", nooit 0.
+7. Geen style-attributen en geen `innerHTML`: de Boekassistent draait met `style-src 'self'`.
+8. Dialoog: `finsera-ui/v2/dialoog.js`. Tabs: het gewone `tabs.js`. Menu's: `v2/pop.js`. Inklappende kolommen: `v2/schil.js`. `toast.js`, `tabel.js`, `paneel.js`, `nav.js` en `charts.js` horen bij v1 en hebben geen v2-uiterlijk.
+9. Een nieuw onderdeel gaat in `v2/components.css`, `v2/index.html` én `v2/ONDERDELEN.md`; `npm run check` bewaakt dat ze gelijk lopen.
+
 ## Werkvolgorde
 
 1. Lees `components.css` (alle onderdelen) en `tokens.css` (alle waarden). Open of lees `index.html`: dat is het voorbeeld van een compleet scherm.

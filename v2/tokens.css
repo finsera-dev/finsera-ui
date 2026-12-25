@@ -1,0 +1,169 @@
+/*
+ * Finsera UI v2 — ontwerptokens. De enige plek in v2 met kleuren, maten en lettertypes.
+ * Werkt naast ../tokens.css: alles heet hier --fk-…, dus geen enkel --fs-token verandert.
+ *
+ * Kleur per app: <html data-app="kantoor | boekassistent | jaarrekening | finsera">. Zonder data-app geldt kantoor.
+ * Thema: volgt het systeem, tenzij <html data-theme="light | dark"> iets afdwingt. Beide attributen horen op <html>.
+ *
+ * Kleur heeft een vaste betekenis: schil = kader, hier = waar je bent, actief = onderdeel dat openstaat,
+ * jij = jij bent aan zet, fout = blokkeert, let = twijfel of aandacht. Verder alleen neutralen.
+ * De donkere waarden staan twee keer (gekozen en via het systeem); tests/v2-css.node.mjs bewaakt dat ze gelijk zijn.
+ * Donker geldt alleen op een scherm: afdrukken gaat altijd met de lichte waarden.
+ */
+
+/* Hanken Grotesk, variabel gewicht, zelf gehost (geen aanvraag naar een ander domein). Licentie: lettertype/OFL.txt */
+@font-face {
+  font-family: 'Hanken Grotesk Finsera'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url('./lettertype/hanken-grotesk-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+20, U+A0, U+100-130, U+132-151, U+154-17E, U+18F, U+192, U+19D, U+1A0-1A1, U+1AF-1B0, U+1CD-1D4, U+1E6-1E7, U+1EA-1EB, U+1FA-1FF, U+218-21B, U+232-233, U+237, U+259, U+272, U+2C7, U+2DD, U+2F5-2F6, U+300-301, U+303-304, U+308-309, U+323, U+1E20-1E21, U+1E44-1E45, U+1E80-1E85, U+1E9E, U+1EF2-1EF9, U+2020, U+20AB, U+20B1, U+20B3-20B4, U+20B8, U+20BD;
+}
+@font-face {
+  font-family: 'Hanken Grotesk Finsera'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url('./lettertype/hanken-grotesk-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+
+:root {
+  --fk-schema: light;   /* gaat naar color-scheme op .fk-basis; niet hier, want :root is ook van de oude bibliotheek */
+  --fk-schil: #0f3b33; --fk-schil-hover: #17493f; --fk-schil-tekst: #ffffff; --fk-schil-zacht: #cfe6dc;
+  --fk-schil-lijn: rgba(255,255,255,.18); --fk-schil-vlak: rgba(255,255,255,.09); --fk-schil-diep: #0f3b33;
+  --fk-hier: #0f3b33; --fk-actief: #bff3dd; --fk-actief-tekst: #0b2e27; --fk-vlak: #fcfdfc; --fk-kolom: #edf3f0;
+  --fk-kolom-hover: #e1ebe6; --fk-inzet: #f3f6f4; --fk-lijn: #dde4e0; --fk-lijn-2: #c9d3ce; --fk-rand: #717c77;
+  --fk-tekst: #101816; --fk-tekst-zacht: #47524e; --fk-accent: #0f6e5e; --fk-keuze: #ddf3e8;
+  --fk-keuze-lijn: #9ad4bd; --fk-jij: #d9f56b; --fk-jij-hover: #cdeb57; --fk-jij-tekst: #1f2a00;
+  --fk-fout: #b42318; --fk-fout-zacht: #fde7e4; --fk-let: #8a4b00; --fk-let-zacht: #fbefd9; --fk-papier: #ffffff;
+  --fk-papier-tekst: #17201d; --fk-merkt-accent: #0f6e5e; --fk-merkt: #d8f3e6;
+  --fk-schaduw: 0 1px 2px rgba(15,40,34,.08),0 12px 32px rgba(15,40,34,.18);
+  --fk-focus: #0f6e5e; --fk-achter: rgba(9,28,24,.46);
+  --fk-pijl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2347524e' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --fk-grond: var(--fk-inzet); --fk-paneel: var(--fk-vlak); --fk-paneel-zacht: var(--fk-inzet);
+
+  --fk-focus-vlak: var(--fk-focus);    /* focusrand op een vlak dat in de html binnen de schil staat */
+  --fk-rand-om: 0 0 0 1px var(--fk-lijn-2);
+  --fk-rand-in: inset 0 0 0 1px var(--fk-lijn-2);
+  --fk-rand-keuze: 0 0 0 1px var(--fk-keuze-lijn);
+  --fk-rand-app: inset 0 0 0 1px var(--fk-merk-rand);
+  --fk-rand-stuk: 0 0 0 1px var(--fk-papier-rand);
+  --fk-rand-merkt: 0 0 0 3px var(--fk-merkt);
+  --fk-streep-onder: inset 0 -2px 0 var(--fk-accent);
+  --fk-streep-links: inset 3px 0 0 var(--fk-accent);
+  --fk-schaduw-dialoog: var(--fk-schaduw), var(--fk-rand-om);
+  --fk-accent-tekst: var(--fk-vlak);   /* tekst op een vlak in accentkleur */
+
+  /* Merk van een app: altijd hetzelfde, in elke app en in elk thema */
+  --fk-merk-kantoor: #17594c; --fk-merk-boekassistent: #1f5a9c; --fk-merk-jaarrekening: #77407f; --fk-merk-finsera: #56636d;
+  --fk-merk-tekst: #ffffff; --fk-merk-rand: rgba(255, 255, 255, .24);
+  --fk-papier-zacht: #4f5a55; --fk-papier-lijn: #dde4e0; --fk-papier-rand: rgba(16, 24, 22, .14);
+
+  /* Lettertype */
+  --fk-lettertype: 'Hanken Grotesk Finsera', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fk-t-xs: 12px; --fk-t-s: 13px; --fk-t-m: 14px; --fk-t-l: 15px; --fk-t-veld: 14px;
+  --fk-kop-s: 15px; --fk-kop-m: 17px; --fk-kop-l: 20px; --fk-cijfer: 22px;
+
+  /* Ruimte, hoeken en hoogte */
+  --fk-r1: 4px; --fk-r2: 8px; --fk-r3: 12px; --fk-r4: 16px; --fk-r5: 20px; --fk-r6: 24px; --fk-r8: 32px;
+  --fk-hoek: 9px; --fk-hoek-s: 7px; --fk-hoek-l: 14px;
+  --fk-hoogte: 34px; --fk-hoogte-s: 28px;
+  --fk-tempo: 120ms;
+
+  /* Kolommen van de schil. rechts-stuk = de boeking naast een document. */
+  --fk-rail: 100px; --fk-links: 228px; --fk-rechts: 304px; --fk-rechts-stuk: 360px; --fk-kop: 60px;
+}
+@media (min-width: 1680px) { :root { --fk-links: 264px; --fk-rechts: 360px; --fk-rechts-stuk: 420px; } }
+@media (max-width: 1439px) { :root { --fk-rail: 88px; --fk-links: 212px; --fk-rechts: 284px; --fk-rechts-stuk: 340px; } }
+@media (max-width: 1279px) { :root { --fk-links: 208px; --fk-rechts: 304px; --fk-rechts-stuk: 312px; } }
+/* Vinger in plaats van muis: hogere velden en knoppen, en tekst van 16 px zodat iOS niet inzoomt */
+@media (max-width: 599px) { :root { --fk-hoogte: 44px; --fk-hoogte-s: 36px; --fk-t-veld: 16px; } }
+
+/* Kleur per app */
+:root[data-app="boekassistent"] {
+  --fk-schil: #14345a; --fk-schil-hover: #1d426f; --fk-schil-zacht: #cbdcf0; --fk-schil-diep: #14345a;
+  --fk-hier: #14345a; --fk-actief: #cfe3fb; --fk-actief-tekst: #0e2747; --fk-vlak: #fcfdfe; --fk-kolom: #edf2f8;
+  --fk-kolom-hover: #e1e9f3; --fk-inzet: #f3f6fa; --fk-lijn: #dde3ea; --fk-lijn-2: #c8d1dc; --fk-rand: #6f7a88;
+  --fk-tekst: #10151b; --fk-tekst-zacht: #475160; --fk-accent: #1f5fa6; --fk-keuze: #e0ecfa;
+  --fk-keuze-lijn: #9dc0e8; --fk-merkt-accent: #1f5fa6; --fk-merkt: #dce9fa; --fk-focus: #1f5fa6;
+}
+:root[data-app="jaarrekening"] {
+  --fk-schil: #43264a; --fk-schil-hover: #54325d; --fk-schil-zacht: #e6d3ea; --fk-schil-diep: #43264a;
+  --fk-hier: #43264a; --fk-actief: #f0d6f5; --fk-actief-tekst: #33193a; --fk-vlak: #fefdfe; --fk-kolom: #f5f0f6;
+  --fk-kolom-hover: #ede4ef; --fk-inzet: #f8f5f9; --fk-lijn: #e6e0e8; --fk-lijn-2: #d5cbd8; --fk-rand: #7f7483;
+  --fk-tekst: #17121a; --fk-tekst-zacht: #574d5b; --fk-accent: #7a3c88; --fk-keuze: #efe6f1;
+  --fk-keuze-lijn: #d3a8dd; --fk-merkt-accent: #7a3c88; --fk-merkt: #f1e0f5; --fk-focus: #7a3c88;
+}
+:root[data-app="finsera"] {
+  --fk-schil: #2b3135; --fk-schil-hover: #3a4146; --fk-schil-zacht: #d5dade; --fk-schil-diep: #2b3135;
+  --fk-hier: #2b3135; --fk-actief: #dce4e9; --fk-actief-tekst: #1e2529; --fk-vlak: #fdfdfe; --fk-kolom: #f1f3f4;
+  --fk-kolom-hover: #e6eaec; --fk-inzet: #f5f6f7; --fk-lijn: #e0e4e7; --fk-lijn-2: #cbd2d6; --fk-rand: #737d84;
+  --fk-tekst: #14181a; --fk-tekst-zacht: #4b555b; --fk-accent: #45545f; --fk-keuze: #e7ecef;
+  --fk-keuze-lijn: #b4bfc7; --fk-merkt-accent: #45545f; --fk-merkt: #e1e7eb; --fk-focus: #45545f;
+}
+
+/* Donker, gekozen met data-theme="dark" */
+@media screen {
+  :root[data-theme="dark"] {
+    --fk-schema: dark;
+    --fk-schil: #0e3229; --fk-schil-hover: #164438; --fk-schil-tekst: #f1f6f3; --fk-schil-zacht: #b3d0c4;
+    --fk-schil-lijn: rgba(200,255,230,.17); --fk-schil-vlak: rgba(200,255,230,.08); --fk-hier: #2c7460;
+    --fk-vlak: #0e1312; --fk-kolom: #141c1a; --fk-kolom-hover: #1c2724; --fk-inzet: #171e1c; --fk-lijn: #27302d;
+    --fk-lijn-2: #36423e; --fk-rand: #7c8984; --fk-tekst: #eaf0ed; --fk-tekst-zacht: #a9b6b0; --fk-accent: #6fd6b4;
+    --fk-keuze: #173a30; --fk-keuze-lijn: #2f6654; --fk-fout: #ff9d90; --fk-fout-zacht: #3a1814; --fk-let: #f2bc55;
+    --fk-let-zacht: #33260c; --fk-papier: #f4f6f4; --fk-papier-tekst: #17201d;
+    --fk-schaduw: 0 1px 2px rgba(0,0,0,.5),0 16px 40px rgba(0,0,0,.6);
+    --fk-focus: #bff3dd; --fk-achter: rgba(0,0,0,.6);
+    --fk-pijl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a9b6b0' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    --fk-grond: var(--fk-vlak); --fk-paneel: var(--fk-inzet); --fk-paneel-zacht: var(--fk-kolom-hover);
+  }
+  :root[data-theme="dark"][data-app="boekassistent"] {
+    --fk-schil: #122d4d; --fk-schil-hover: #1a3c64; --fk-schil-zacht: #b2c8e2; --fk-hier: #2f6baa;
+    --fk-vlak: #0e1218; --fk-kolom: #141a22; --fk-kolom-hover: #1c2530; --fk-inzet: #171d26; --fk-lijn: #272f3a;
+    --fk-lijn-2: #36414f; --fk-rand: #7d8896; --fk-tekst: #e9eef5; --fk-tekst-zacht: #a8b3c1; --fk-accent: #8cbdf5;
+    --fk-keuze: #17304d; --fk-keuze-lijn: #335f91; --fk-focus: #cfe3fb;
+  }
+  :root[data-theme="dark"][data-app="jaarrekening"] {
+    --fk-schil: #38203e; --fk-schil-hover: #482b50; --fk-schil-zacht: #d3bad9; --fk-hier: #8a4c98;
+    --fk-vlak: #131014; --fk-kolom: #1b161d; --fk-kolom-hover: #261f29; --fk-inzet: #1d181f; --fk-lijn: #312a34;
+    --fk-lijn-2: #433a47; --fk-rand: #8d8291; --fk-tekst: #f2ecf4; --fk-tekst-zacht: #bbafbf; --fk-accent: #dfa6ec;
+    --fk-keuze: #3a2341; --fk-keuze-lijn: #75467f; --fk-focus: #f0d6f5;
+  }
+  :root[data-theme="dark"][data-app="finsera"] {
+    --fk-schil: #23292d; --fk-schil-hover: #31393e; --fk-schil-zacht: #bcc4c9; --fk-hier: #4c5b66;
+    --fk-vlak: #101213; --fk-kolom: #17191b; --fk-kolom-hover: #212426; --fk-inzet: #1a1d1f; --fk-lijn: #2a2f32;
+    --fk-lijn-2: #3b4246; --fk-rand: #828c92; --fk-tekst: #eceff1; --fk-tekst-zacht: #afb7bc; --fk-accent: #b3c3ce;
+    --fk-keuze: #29333a; --fk-keuze-lijn: #50616c; --fk-focus: #dce4e9;
+  }
+}
+
+/* Donker, gevolgd van het systeem: dezelfde waarden */
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --fk-schema: dark;
+    --fk-schil: #0e3229; --fk-schil-hover: #164438; --fk-schil-tekst: #f1f6f3; --fk-schil-zacht: #b3d0c4;
+    --fk-schil-lijn: rgba(200,255,230,.17); --fk-schil-vlak: rgba(200,255,230,.08); --fk-hier: #2c7460;
+    --fk-vlak: #0e1312; --fk-kolom: #141c1a; --fk-kolom-hover: #1c2724; --fk-inzet: #171e1c; --fk-lijn: #27302d;
+    --fk-lijn-2: #36423e; --fk-rand: #7c8984; --fk-tekst: #eaf0ed; --fk-tekst-zacht: #a9b6b0; --fk-accent: #6fd6b4;
+    --fk-keuze: #173a30; --fk-keuze-lijn: #2f6654; --fk-fout: #ff9d90; --fk-fout-zacht: #3a1814; --fk-let: #f2bc55;
+    --fk-let-zacht: #33260c; --fk-papier: #f4f6f4; --fk-papier-tekst: #17201d;
+    --fk-schaduw: 0 1px 2px rgba(0,0,0,.5),0 16px 40px rgba(0,0,0,.6);
+    --fk-focus: #bff3dd; --fk-achter: rgba(0,0,0,.6);
+    --fk-pijl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a9b6b0' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    --fk-grond: var(--fk-vlak); --fk-paneel: var(--fk-inzet); --fk-paneel-zacht: var(--fk-kolom-hover);
+  }
+  :root:not([data-theme])[data-app="boekassistent"] {
+    --fk-schil: #122d4d; --fk-schil-hover: #1a3c64; --fk-schil-zacht: #b2c8e2; --fk-hier: #2f6baa;
+    --fk-vlak: #0e1218; --fk-kolom: #141a22; --fk-kolom-hover: #1c2530; --fk-inzet: #171d26; --fk-lijn: #272f3a;
+    --fk-lijn-2: #36414f; --fk-rand: #7d8896; --fk-tekst: #e9eef5; --fk-tekst-zacht: #a8b3c1; --fk-accent: #8cbdf5;
+    --fk-keuze: #17304d; --fk-keuze-lijn: #335f91; --fk-focus: #cfe3fb;
+  }
+  :root:not([data-theme])[data-app="jaarrekening"] {
+    --fk-schil: #38203e; --fk-schil-hover: #482b50; --fk-schil-zacht: #d3bad9; --fk-hier: #8a4c98;
+    --fk-vlak: #131014; --fk-kolom: #1b161d; --fk-kolom-hover: #261f29; --fk-inzet: #1d181f; --fk-lijn: #312a34;
+    --fk-lijn-2: #433a47; --fk-rand: #8d8291; --fk-tekst: #f2ecf4; --fk-tekst-zacht: #bbafbf; --fk-accent: #dfa6ec;
+    --fk-keuze: #3a2341; --fk-keuze-lijn: #75467f; --fk-focus: #f0d6f5;
+  }
+  :root:not([data-theme])[data-app="finsera"] {
+    --fk-schil: #23292d; --fk-schil-hover: #31393e; --fk-schil-zacht: #bcc4c9; --fk-hier: #4c5b66;
+    --fk-vlak: #101213; --fk-kolom: #17191b; --fk-kolom-hover: #212426; --fk-inzet: #1a1d1f; --fk-lijn: #2a2f32;
+    --fk-lijn-2: #3b4246; --fk-rand: #828c92; --fk-tekst: #eceff1; --fk-tekst-zacht: #afb7bc; --fk-accent: #b3c3ce;
+    --fk-keuze: #29333a; --fk-keuze-lijn: #50616c; --fk-focus: #dce4e9;
+  }
+}
