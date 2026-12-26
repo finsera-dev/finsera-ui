@@ -28,6 +28,11 @@ Eigen stijl, geleend gedrag: uiterlijk komt altijd uit `tokens.css` + `component
 | `stylelint-config.mjs` / `stylelint.config.mjs` | Gedeelde tokenregels / config voor deze repo |
 | `tests/a11y.spec.mjs` | Playwright + axe (WCAG 2.1 A/AA) en gedragstests |
 | `tests/adres.node.mjs` | `node --test` voor `adres.js` |
+| `v2/tokens.css`, `v2/components.css` | Tweede versie van de stijl (`fk-`), voor kantoorplatform en Boekassistent; los van de bestanden hierboven |
+| `v2/dialoog.js`, `v2/schil.js`, `v2/pop.js` | Gedrag voor v2: dialoog (bouwt op `dialoog.js`), inklappende kolommen, popover |
+| `v2/index.html` + `v2/voorbeeld.js`, `v2/ONDERDELEN.md` | Levend voorbeeld van v2 en de html per onderdeel |
+| `v2/lettertype/` | Hanken Grotesk (woff2, OFL) uit `@fontsource-variable/hanken-grotesk` 6.0.0 |
+| `tests/v2.spec.mjs`, `tests/v2-css.node.mjs` | Axe en gedrag van v2, bewijs dat v2 de `fs-`onderdelen niet raakt; tekstcontroles op de css en de documentatie |
 | `tests/serve.mjs` | Dependency-vrije statische testserver |
 
 Kernlogica zit in `components.css` (opmaak), de losse `*.js`-modules (gedrag) en `adres.js` (adresregels). `package.json` `files` en `exports` moeten elk nieuw bestand noemen dat verspreid wordt.
@@ -36,8 +41,9 @@ Kernlogica zit in `components.css` (opmaak), de losse `*.js`-modules (gedrag) en
 ```bash
 npm install                      # Node 24 (CI), Stylelint 17 omdat 18 Node 24.15 vraagt
 npx playwright install chromium  # eenmalig, voor de axe-tests
-npm run check                    # alles: lint:css + test:adres + test:a11y. Moet groen zijn
-npm run lint:css                 # Stylelint op *.css
+npm run check                    # alles: lint:css + test:adres + test:v2 + test:a11y. Moet groen zijn
+npm run lint:css                 # Stylelint op *.css en v2/*.css
+npm run test:v2                  # node --test tests/v2-css.node.mjs (geen browser nodig)
 npm run test:adres               # node --test tests/adres.node.mjs (geen browser nodig)
 npm run test:a11y                # Playwright, licht/donker, desktop/mobiel (vereist internet: CDN)
 npx playwright test -g "navigatie"   # één groep tests

@@ -21,6 +21,10 @@ Gedeelde stijl, ontwerpfilosofie en onderdelen voor alle Finsera-dashboards. Gew
 | `LIBRARIES.md` | Welke externe libraries we adopteren, overwegen of afraden, en waarom |
 | `index.html` | Levende documentatie en een compleet voorbeelddashboard (open in de browser) |
 
+## Versie 2
+
+`v2/` bevat de nieuwe stijl voor het kantoorplatform en de Boekassistent (klassen `fk-`), los van de bestanden hierboven. Begin bij [`v2/ONDERDELEN.md`](v2/ONDERDELEN.md); het voorbeeld is `v2/index.html`.
+
 ## Gebruik
 
 Kopieer niets: verwijs ernaar.
