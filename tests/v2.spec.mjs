@@ -229,6 +229,295 @@ test('v2 hoog contrast en minder beweging', async ({ browser }) => {
   await klaar();
 });
 
+/* ---------- Bovenbalk: zoeken, assistent en bel ---------- */
+const apps = ['kantoor', 'boekassistent', 'jaarrekening', 'finsera'];
+for (const kleur of themas) {
+  for (const naam of ['desktop', 'telefoon']) {
+    test(`v2 bovenbalk axe: elke toestand in elke app, ${kleur}, ${naam}`, async ({ browser }) => {
+      test.setTimeout(180_000);
+      const { page, meldingen, klaar } = await naar(browser, 'bovenbalk', { viewport: schermen[naam], kleur });
+      for (const app of apps) {
+        await page.evaluate((a) => { document.documentElement.dataset.app = a; }, app);
+        for (const knop of await page.locator('#bovenbalk [data-zoek]').all()) {
+          await knop.click();
+          await axe(page, `zoeken ${await knop.textContent()}, ${app}`);
+          if (await page.locator('.fk-zoekregel').count()) { await page.keyboard.press('ArrowDown'); await axe(page, `actieve regel, ${app}`); }
+          await page.keyboard.press('Escape');
+        }
+        for (const css of ['#knop-bel-a', '#bel-leeg', '#bel-laden', '#bel-fout']) { await page.click(css); await axe(page, `${css}, ${app}`); await page.keyboard.press('Escape'); }
+        await page.locator('#assistent-uit button').focus();
+        await expect(page.locator('#assistent-reden')).toBeVisible();
+        await axe(page, `assistent uit, ${app}`);
+        await page.keyboard.press('Control+j');
+        const assistent = page.locator(naam === 'desktop' ? '#kolom-assistent-kantoor' : '#dlg-assistent-kantoor');
+        await expect(assistent).toBeVisible();
+        for (const b of await assistent.locator('.fk-vraag__knop').all()) if (await b.getAttribute('aria-expanded') === 'false') await b.click();
+        await axe(page, `assistent, ${app}`);
+        await page.keyboard.press('Escape');
+      }
+      expect(meldingen, 'console en CSP').toEqual([]);
+      await klaar();
+    });
+  }
+}
+
+test('v2 zoeken: toetsen, actieve regel, voorlezen en focus terug', async ({ browser }) => {
+  const { page, klaar } = await naar(browser, 'onderdelen');
+  const knop = page.locator('#schil .fk-zoek'); const veld = page.locator('#zoekveld'); const venster = page.locator('#dlg-zoek');
+  const actief = page.locator('.fk-zoekregel[aria-selected=true]');
+  await expect(knop).toHaveAccessibleName('Zoek klant of pagina');
+  await page.keyboard.press('Control+k');
+  await expect(veld).toBeFocused(); await expect(actief).toHaveCount(0);
+  await veld.pressSequentially('demo');                        // twee klanten: nog niets gekozen
+  await expect(page.locator('.fk-zoekregel')).toHaveCount(2); await expect(actief).toHaveCount(0);
+  await expect(page.locator('#zoek-zeg')).toHaveText('2 gevonden');
+  await page.keyboard.press('Enter'); await expect(venster).toBeVisible();
+  await expect(actief).toContainText('Demo Bedrijf A');
+  await page.keyboard.press('ArrowDown'); await expect(actief).toContainText('Demo Bedrijf B'); await expect(actief).toHaveCount(1);
+  expect(await veld.getAttribute('aria-activedescendant')).toBe(await actief.getAttribute('id'));
+  await expect(veld).toBeFocused();
+  await veld.fill('zzz');
+  await expect(page.locator('.fk-zoekmelding')).toHaveText('Niets gevonden.');
+  await expect(veld).toHaveAttribute('aria-expanded', 'false'); await expect(veld).not.toHaveAttribute('aria-activedescendant');
+  await page.keyboard.press('Escape');
+  await expect(venster).toBeHidden(); await expect(knop).toBeFocused(); await expect(veld).toHaveValue('');
+  await knop.click(); await veld.fill('lunch');
+  await expect(actief).toHaveCount(1); await page.keyboard.press('Enter');
+  await expect(venster).toBeHidden(); await expect(page).toHaveURL(/#stuk$/);
+  await expect(page.locator('#schil-stuk')).toBeVisible();
+  // Bij een klant: alleen deze klant, met de vaste regel.
+  await page.keyboard.press('Control+k');
+  await expect(venster).toContainText('Je zoekt alleen bij deze klant.');
+  await veld.fill('Demo Bedrijf B'); await expect(page.locator('.fk-zoekregel')).toHaveCount(0);
+  await expect(page.locator('.fk-zoekmelding')).toHaveText('Niets gevonden bij Demo Bedrijf A B.V.');
+  await page.evaluate(() => { location.hash = '#onderdelen'; });   // weg bij de klant: venster dicht en leeg
+  await expect(venster).toBeHidden(); await expect(veld).toHaveValue(''); await expect(page.locator('.fk-zoekregel')).toHaveCount(0);
+  await klaar();
+});
+
+test('v2 zoeken: een fout is iets anders dan niets gevonden', async ({ browser }) => {
+  const { page, klaar } = await naar(browser, 'bovenbalk');
+  await page.click('#bovenbalk [data-stand=fout]');
+  await expect(page.locator('#dlg-zoek').getByRole('alert')).toContainText('niet gelukt');
+  await expect(page.locator('.fk-zoekmelding')).toHaveCount(0);
+  await page.locator('#dlg-zoek').getByRole('button', { name: 'Opnieuw proberen' }).click();
+  await expect(page.locator('.fk-zoekregel').first()).toBeVisible();
+  await klaar();
+});
+
+test('v2 assistent: lade onder 1280 px, toets, focus terug en niet over een ander venster', async ({ browser }) => {
+  const { page, klaar } = await naar(browser, 'onderdelen', { viewport: { width: 1279, height: 800 } });
+  const lade = page.locator('#dlg-assistent-kantoor'); const knop = page.locator('#schil .fk-boven .fk-assistent__knop');
+  await expect(knop).toHaveAttribute('aria-haspopup', 'dialog'); await expect(knop).not.toHaveAttribute('aria-expanded');
+  await page.keyboard.press('Control+j');
+  await expect(lade).toBeVisible(); await expect(page.locator('#kolom-assistent-kantoor')).toBeHidden(); await expect(page.locator('#assistent-kantoor-t')).toBeFocused();
+  const v = lade.getByRole('button', { name: 'Wat is te laat?' });
+  await v.click(); await expect(v).toHaveAttribute('aria-expanded', 'true'); await expect(lade.getByRole('status')).toHaveText('Niets is te laat.');
+  await page.keyboard.press('Control+k'); await expect(page.locator('#dlg-zoek')).toBeHidden();
+  await page.keyboard.press('Control+j'); await expect(lade).toBeHidden(); await expect(knop).toBeFocused();
+  await page.click('#open-klein'); await page.keyboard.press('Control+j'); await page.keyboard.press('Control+k');
+  await expect(page.locator('dialog[open]')).toHaveCount(1); await expect(page.locator('#dlg-klein')).toBeVisible();
+  await klaar();
+  const tel = await naar(browser, 'stuk', { viewport: schermen.telefoon });
+  await tel.page.locator('#schil-stuk .fk-assistent__knop').click();
+  const vak = await tel.page.locator('#dlg-assistent-klant').boundingBox();
+  expect([vak.x, vak.y, vak.width, vak.height]).toEqual([0, 0, 375, 812]);
+  await tel.klaar();
+  const smal = await naar(browser, 'stuk', { viewport: { width: 320, height: 700 } });
+  await expect(smal.page.locator('#schil-stuk .fk-assistent')).toBeHidden();
+  await smal.page.click('#knop-account-b');
+  await smal.page.locator('#pop-account').getByRole('button', { name: 'Assistent' }).click();
+  await expect(smal.page.locator('#dlg-assistent-klant')).toBeVisible();
+  await smal.page.keyboard.press('Escape'); await expect(smal.page.locator('#knop-account-b')).toBeFocused();
+  await smal.klaar();
+});
+
+test('v2 assistent: kolom vanaf 1280 px, niet modaal, met toetsen en focus', async ({ browser }) => {
+  const { page, klaar } = await naar(browser, 'onderdelen');
+  const kolom = page.getByRole('complementary', { name: 'Assistent' }); const knop = page.locator('#schil .fk-boven .fk-assistent__knop'); const kop = page.locator('#assistent-kantoor-t');
+  await expect(knop).toHaveAttribute('aria-expanded', 'false'); await expect(knop).not.toHaveAttribute('aria-haspopup');
+  for (const weg of ['Control+j', 'Escape', 'knop', 'kruis']) {
+    await knop.click();
+    await expect(kolom).toBeVisible(); await expect(kop).toBeFocused(); await expect(knop).toHaveAttribute('aria-expanded', 'true'); await expect(page.locator('dialog[open]')).toHaveCount(0);
+    if (weg === 'knop') await knop.click(); else if (weg === 'kruis') await kolom.getByRole('button', { name: 'Assistent sluiten' }).click(); else await page.keyboard.press(weg);
+    await expect(kolom, weg).toBeHidden(); await expect(knop, weg).toBeFocused(); await expect(knop).toHaveAttribute('aria-expanded', 'false');
+  }
+  await knop.click();
+  // De pagina en de bovenbalk blijven bruikbaar: zoeken mag erbij, en Esc daar laat de kolom staan.
+  await page.keyboard.press('Control+k'); await expect(page.locator('#dlg-zoek')).toBeVisible(); await page.keyboard.press('Escape'); await expect(kolom).toBeVisible();
+  await page.locator('#knop-filter').click(); await page.keyboard.press('Escape'); await expect(kolom).toBeVisible();
+  // Een ander beeld is een andere klant.
+  await page.evaluate(() => { location.hash = '#stuk'; });
+  await expect(page.locator('.fk-assistentkolom:visible')).toHaveCount(0);
+  await klaar();
+});
+
+test('v2 assistentkolom: op de plek van de rechterkolom, zonder iets te bedekken', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const vak = (l) => l.evaluate((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width }; });
+  for (const [beeld, schil] of [['onderdelen', '#schil'], ['stuk', '#schil-stuk']]) {
+    const { page, klaar } = await naar(browser, beeld);
+    const s = page.locator(schil); const kolom = s.locator('> .fk-assistentkolom'); const rechts = s.locator('.fk-rechts');
+    for (const width of [1280, 1440, 1720]) {
+      for (const soort of ['', 'fk-schil--geen-rechts', 'fk-schil--geen-links', 'fk-schil--geen-rechts fk-schil--geen-links']) {
+        if (beeld === 'stuk' && soort.includes('geen-rechts')) continue;
+        await page.setViewportSize({ width, height: 900 });
+        const heeft = !soort.includes('geen-rechts');
+        // De inhoud van de klasse volgt de app: zonder kolom staat het element er niet.
+        await s.evaluate((e, k) => {
+          e.classList.remove('fk-schil--geen-rechts', 'fk-schil--geen-links'); if (k) e.classList.add(...k.split(' '));
+          e.querySelector('.fk-rechts').hidden = k.includes('geen-rechts'); e.querySelector('.fk-links').hidden = k.includes('geen-links');
+        }, soort);
+        const waar = `${beeld} ${width} ${soort}`;
+        const voor = heeft ? await vak(rechts) : null; const middenVoor = await vak(s.locator('.fk-midden'));
+        await page.keyboard.press('Control+j'); await expect(kolom).toBeVisible();
+        const k = await vak(kolom); const blad = await vak(s.locator('.fk-blad')); const midden = await vak(s.locator('.fk-midden'));
+        expect([Math.round(k.r - blad.r), Math.round(k.b - blad.b)], waar).toEqual([0, 0]);
+        expect(k.t, waar).toBeGreaterThanOrEqual((await vak(s.locator('.fk-boven'))).b - 0.5); expect(k.b, waar).toBeLessThanOrEqual((await vak(s.locator('.fk-balk'))).t + 0.5);
+        expect(midden.r, waar).toBeLessThanOrEqual(k.l + 0.5); expect(midden.w, waar).toBeGreaterThan(400);
+        if (voor) { expect([k.l, k.w].map(Math.round), waar).toEqual([voor.l, voor.w].map(Math.round)); expect(Math.round(midden.w), waar).toBe(Math.round(middenVoor.w)); } else expect(midden.w, waar).toBeLessThan(middenVoor.w);
+        if (beeld === 'stuk') {
+          await expect(s.locator('.fk-rechts__vast'), waar).toBeVisible(); await expect(s.locator('#stuk-tabs'), waar).toBeHidden();
+          expect((await vak(rechts)).b, waar).toBeLessThanOrEqual(k.t + 0.5);
+        } else if (heeft) await expect(rechts, waar).toBeHidden();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), waar).toBeLessThanOrEqual(0);
+        await page.keyboard.press('Control+j'); await expect(kolom).toBeHidden();
+        if (heeft) await expect(rechts, waar).toBeVisible();
+      }
+    }
+    await klaar();
+  }
+});
+
+test('v2 assistentkolom: een klik op gewone tekst houdt de focus erin, en Esc sluit dan alleen de kolom', async ({ browser }) => {
+  const { page, klaar } = await naar(browser, 'onderdelen');
+  const kolom = page.locator('#kolom-assistent-kantoor');
+  for (const doel of ['p', '.fk-dialoog__kop', '.fk-dialoog__lijf']) {
+    await page.keyboard.press('Control+j'); await expect(kolom).toBeVisible();
+    const el = kolom.locator(doel).first(); const maat = await el.boundingBox();
+    // Onderin het lijf is er alleen leeg vlak.
+    await el.click({ position: { x: 90, y: doel === '.fk-dialoog__lijf' ? maat.height - 6 : maat.height / 2 } });
+    expect(await page.evaluate(() => document.activeElement.closest('.fk-assistentkolom') !== null), doel).toBe(true);
+    expect(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), doel).toBe('none');
+    await page.keyboard.press('Escape'); await expect(kolom, doel).toBeHidden();
+  }
+  await klaar();
+});
+
+test('v2 assistentkolom: de knop van de rechterkolom brengt die terug; fk-rechts--blijft hoeft dat niet', async ({ browser }) => {
+  const { page, klaar } = await naar(browser, 'onderdelen');
+  const knop = page.locator('#schil .fk-wissel-rechts');
+  await expect(knop).toBeHidden();
+  await page.keyboard.press('Control+j');
+  await knop.click();
+  await expect(page.locator('.fk-assistentkolom:visible')).toHaveCount(0);
+  await expect(page.locator('#rechts')).toBeVisible(); await expect(page.locator('#rechts')).toBeFocused(); await expect(knop).toBeHidden();
+  // Een gewone rechterkolom met fk-rechts--blijft houdt de bovenste helft.
+  await page.locator('#rechts').evaluate((e) => e.classList.add('fk-rechts--blijft'));
+  await page.locator('#knop-bel-a').click(); await expect(page.locator('#pop-bel-a')).toBeVisible();
+  await page.keyboard.press('Control+j');
+  await expect(page.locator('#pop-bel-a')).toBeHidden(); await expect(page.locator('#assistent-kantoor-t')).toBeFocused();
+  await expect(knop).toBeHidden();
+  const [r, k] = await Promise.all(['#rechts', '#kolom-assistent-kantoor'].map((s) => page.locator(s).boundingBox()));
+  expect(r.height).toBeGreaterThan(300); expect(Math.abs(r.y + r.height - k.y)).toBeLessThanOrEqual(1); expect(r.width).toBe(k.width);
+  await klaar();
+  // Te laag voor allebei: bij een stuk dan de lade.
+  const laag = await naar(browser, 'stuk', { viewport: { width: 1280, height: 640 } });
+  await laag.page.keyboard.press('Control+j');
+  await expect(laag.page.locator('#dlg-assistent-klant')).toBeVisible(); await expect(laag.page.locator('.fk-assistentkolom:visible')).toHaveCount(0);
+  await laag.klaar();
+});
+
+test('v2 assistent: over de grens van 1280 px één vorm, met dezelfde vragen open', async ({ browser }) => {
+  const { page, klaar } = await naar(browser, 'onderdelen');
+  const zichtbaarNu = () => page.locator('.fk-assistentkolom:visible, dialog[open]').evaluateAll((l) => l.map((e) => e.id));
+  await page.keyboard.press('Control+j');
+  await page.locator('#kolom-assistent-kantoor').getByRole('button', { name: 'Wat is te laat?' }).click();
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await expect.poll(zichtbaarNu).toEqual(['dlg-assistent-kantoor']);
+  await expect(page.locator('#dlg-assistent-kantoor').getByRole('button', { name: 'Wat is te laat?' })).toHaveAttribute('aria-expanded', 'true');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect.poll(zichtbaarNu).toEqual(['kolom-assistent-kantoor']); await expect(page.locator('#assistent-kantoor-t')).toBeFocused();
+  // Ligt er een venster over de pagina, dan komt er geen lade overheen.
+  await page.click('#open-klein'); await page.setViewportSize({ width: 1100, height: 800 });
+  await expect.poll(zichtbaarNu).toEqual(['dlg-klein']);
+  await expect(page.locator('#kolom-assistent-kantoor')).toHaveAttribute('hidden', '');   // echt dicht, niet alleen onzichtbaar
+  await page.keyboard.press('Escape'); await page.setViewportSize({ width: 1440, height: 900 });
+  await expect.poll(zichtbaarNu).toEqual([]);
+  // Wie op de pagina bezig is, krijgt geen lade over zijn werk.
+  await page.keyboard.press('Control+j'); await page.locator('#knop-filter').focus(); await page.setViewportSize({ width: 1100, height: 800 });
+  await expect.poll(zichtbaarNu).toEqual([]); await expect(page.locator('#knop-filter')).toBeFocused();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  // Afdrukken: alleen het werkvlak.
+  await page.keyboard.press('Control+j'); await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('#kolom-assistent-kantoor')).toBeHidden();
+  await klaar();
+});
+
+for (const kleur of themas) {
+  test(`v2 assistentkolom axe: naast de pagina en naast het stuk, ${kleur}`, async ({ browser }) => {
+    for (const beeld of ['onderdelen', 'stuk']) {
+      const { page, meldingen, klaar } = await naar(browser, beeld, { kleur });
+      await page.keyboard.press('Control+j'); await expect(page.locator('.fk-assistentkolom:visible')).toHaveCount(1);
+      await axe(page, `kolom, ${beeld}`);
+      expect(meldingen).toEqual([]);
+      await klaar();
+    }
+  });
+}
+
+test('v2 assistent uit: de reden staat heel in beeld, bij focus en als de app hem meldt', async ({ browser }) => {
+  for (const viewport of [schermen.desktop, schermen.laptop, schermen.telefoon, { width: 360, height: 740 }]) {
+    const { page, klaar } = await naar(browser, 'stuk', { viewport });
+    await page.locator('#schil-stuk .fk-assistent').evaluate((e) => {
+      const r = document.querySelector('#assistent-reden').cloneNode(true); r.id = 'reden-kop'; e.append(r);
+      const k = e.querySelector('button'); k.setAttribute('aria-disabled', 'true'); k.setAttribute('aria-describedby', 'reden-kop');
+    });
+    const knop = page.locator('#schil-stuk .fk-assistent__knop'); const reden = page.locator('#reden-kop');
+    const boven = () => reden.evaluate((e) => { const r = e.getBoundingClientRect(); return [[r.left + 2, r.top + r.height / 2], [r.right - 2, r.top + r.height / 2], [r.left + r.width / 2, r.bottom - 2]].every(([x, y]) => e.contains(document.elementFromPoint(x, y))); });
+    await expect(reden).toBeHidden(); await expect(knop).toHaveAccessibleDescription('De assistent staat hier uit');
+    await knop.focus();
+    await expect(reden).toBeInViewport({ ratio: 1 }); expect(await boven(), `${viewport.width}`).toBe(true);
+    await knop.blur(); await expect(reden).toBeHidden();
+    await page.locator('#schil-stuk .fk-assistent').evaluate((e) => e.classList.add('is-gemeld'));
+    await expect(reden).toBeInViewport({ ratio: 1 }); expect(await boven()).toBe(true);
+    await klaar();
+  }
+});
+
+test('v2 bovenbalk: krimpt in volgorde, schuift nooit opzij en de klantnaam blijft heel', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const namen = ['Demo Bedrijf A B.V.', 'Voorbeeld Beheer en Exploitatie Noordelijke Provincies Demo B.V.'];
+  for (const beeld of ['onderdelen', 'stuk']) {
+    const { page, klaar } = await naar(browser, beeld);
+    const balk = page.locator(beeld === 'stuk' ? '#schil-stuk .fk-boven' : '#schil .fk-boven');
+    for (const naam of namen) {
+      if (beeld === 'stuk') await balk.locator('.fk-klantkop__naam').evaluate((e, n) => { e.textContent = n; }, naam);
+      else await balk.locator('.fk-boven__kantoor').evaluate((e, n) => { e.textContent = n; }, naam);
+      for (const [width, height] of [[320, 256], [320, 700], [359, 740], [360, 740], [375, 812], [599, 800], [600, 800], [720, 450], [768, 1024], [1023, 768], [1024, 768], [1100, 800], [1101, 800], [1279, 800], [1280, 800], [1440, 900]]) {
+        await page.setViewportSize({ width, height });
+        const waar = `${beeld} ${width}x${height} ${naam}`;
+        const m = await balk.evaluate((b) => {
+          const zicht = (css) => { const e = b.querySelector(css); const r = e?.getBoundingClientRect(); return Boolean(e?.checkVisibility() && r.width > 2); };
+          const vakken = [...b.querySelectorAll('button, a, .fk-klantkop__naam, .fk-boven__kantoor')].filter((e) => e.checkVisibility() && !e.closest('[popover]')).map((e) => ({ e, r: e.getBoundingClientRect() }));
+          const uit = vakken.filter(({ e, r }) => r.left < 0 || r.right > innerWidth + 0.5 || e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0 && getComputedStyle(e).display !== 'inline').map(({ e }) => e.className);
+          const over = [];
+          vakken.forEach((a, i) => vakken.slice(i + 1).forEach((c) => { if (!a.e.contains(c.e) && a.r.left < c.r.right - 1 && c.r.left < a.r.right - 1 && a.r.top < c.r.bottom - 1 && c.r.top < a.r.bottom - 1) over.push(`${a.e.className} / ${c.e.className}`); }));
+          return { uit, over, breed: document.documentElement.scrollWidth - innerWidth, zoek: zicht('.fk-zoek'), bel: zicht('.fk-bel'), assistent: zicht('.fk-assistent__knop'), woord: zicht('.fk-assistent__tekst'), toetsK: zicht('.fk-zoek .fk-toets'), toetsJ: zicht('.fk-assistent .fk-toets'),
+            klein: vakken.filter(({ e, r }) => e.matches('button') && (r.width < 43.5 || r.height < 43.5)).map(({ e }) => e.className) };
+        });
+        expect([m.uit, m.over], waar).toEqual([[], []]);
+        expect(m.breed, waar).toBeLessThanOrEqual(0);
+        expect([m.zoek, m.bel, m.assistent, m.woord, m.toetsJ], waar).toEqual([true, true, width >= 360, width > 1100, width >= 1280]);
+        if (width < 1024) expect(m.toetsK, waar).toBe(false);
+        if (width === 1440) expect(m.toetsK, waar).toBe(true);
+        if (width < 600) expect(m.klein, waar).toEqual([]);
+      }
+    }
+    await klaar();
+  }
+});
+
 /* ---------- v2 naast de oude css ---------- */
 const stijlen = (page) => page.evaluate(() => [...document.querySelectorAll('html, body, body *')].map((el) => {
   const uit = {};

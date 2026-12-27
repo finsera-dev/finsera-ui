@@ -76,6 +76,8 @@ html:has(> .fk-basis) { color-scheme: var(--fk-schema); }
   --fk-knop-rand: var(--fk-schil-lijn); --fk-knop-vlak: var(--fk-schil-vlak); --fk-knop-hover: var(--fk-schil-hover); --fk-knop-uit: var(--fk-schil-zacht); --fk-knop-gewicht: 500;
 }
 
+/* Een eigen vlak buiten de schil krijgt ook de kleur van de schil als ondergrond */
+.fk-paneel__inhoud.fk-op-schil { padding-top: 14px; border-radius: var(--fk-hoek); background: var(--fk-schil); }
 /* Bovenbalk */
 .fk-boven { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--fk-r2); min-height: 52px; padding: var(--fk-r1) var(--fk-r2) var(--fk-r1) 0; }
 .fk-boven__hoek { flex: none; width: var(--fk-rail); display: grid; place-items: center; }
@@ -95,6 +97,16 @@ a.fk-klantkop__naam:hover { text-decoration: underline; text-underline-offset: 3
 }
 .fk-zoek:hover { background: var(--fk-schil-hover); }
 .fk-zoek__tekst { flex: 1; min-width: 0; max-height: 1lh; overflow: hidden; }
+/* Assistent en bel: knoppen op de schil. Het getal is wat nu openstaat; er is geen gelezen-stand. */
+.fk-assistent { position: relative; flex: none; display: inline-flex; }
+.fk-assistent__reden {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 40; width: max-content; max-width: 240px; padding: 6px 10px; display: none;
+  border: 1px solid var(--fk-lijn-2); border-radius: var(--fk-hoek-s); background: var(--fk-vlak); color: var(--fk-tekst); font-size: var(--fk-t-s); font-weight: 500; line-height: 18px; box-shadow: var(--fk-schaduw);
+}
+.fk-assistent__reden::before { content: ''; position: absolute; inset: auto 0 100%; height: 6px; }   /* de muis komt erop zonder dat hij weggaat */
+.fk-assistent:is(:hover, :focus-within, .is-gemeld) > .fk-assistent__reden { display: block; }
+.fk-bel { flex: none; padding: 0 9px; }
+.fk-bel__aantal { font-weight: 700; }
 
 /* Rail */
 .fk-rail { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
@@ -278,6 +290,7 @@ a.fk-inapp:hover { text-decoration: underline; }
 
 /* Letters van een klant (vierkant) of een persoon (rond) */
 .fk-letters { flex: none; width: 34px; height: 34px; padding: 0; display: inline-grid; place-items: center; border: 0; border-radius: var(--fk-hoek); background: var(--fk-actief); color: var(--fk-actief-tekst); font: inherit; font-size: var(--fk-t-s); font-weight: 800; line-height: 1; }
+.fk-letters--s { width: 26px; height: 26px; border-radius: var(--fk-hoek-s); font-size: var(--fk-t-xs); }
 .fk-letters--persoon { width: 28px; height: 28px; border-radius: 50%; background: var(--fk-keuze); color: var(--fk-tekst); font-size: var(--fk-t-xs); font-weight: 700; }
 .fk-letters--niemand { background: transparent; color: var(--fk-tekst-zacht); border: 1.5px dashed var(--fk-rand); }
 .fk-letters--ik { background: var(--fk-schil-tekst); color: var(--fk-schil-diep); }
@@ -289,7 +302,7 @@ button.fk-letters { cursor: pointer; }
 .fk-strook--blok { background: var(--fk-fout-zacht); color: var(--fk-fout); }
 .fk-strook--let { background: var(--fk-let-zacht); color: var(--fk-let); }
 .fk-strook--goed { background: var(--fk-keuze); }
-:is(.fk-midden, .fk-paneel, .fk-rechts) > .fk-strook { border-radius: 0; }   /* loopt daar van rand tot rand */
+:is(.fk-midden, .fk-paneel, .fk-rechts, .fk-pop, .fk-dialoog--zoek, .fk-dialoog--zoek > .fk-dialoog__lijf) > .fk-strook { border-radius: 0; }   /* loopt daar van rand tot rand */
 
 /* ---------- Tabel ---------- */
 .fk-tabelrand { max-width: 100%; overflow-x: auto; }
@@ -477,6 +490,70 @@ button.fk-letters { cursor: pointer; }
 .fk-dialoog__voet { min-height: 64px; padding: 14px var(--fk-r5); display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--fk-r2); border-top: 1px solid var(--fk-lijn); }
 .fk-dialoog__voet .fk-knop { max-width: 100%; height: auto; min-height: var(--fk-hoogte); padding-block: 6px; line-height: 18px; white-space: normal; }
 html:has(.fk-dialoog[open]) { overflow: hidden; }
+
+/* Zoekvenster: bovenaan, met de lijst eronder. De focus blijft in het veld; de actieve regel is aria-selected. */
+.fk-dialoog--zoek { width: min(620px, calc(100vw - 24px)); max-height: calc(100dvh - 84px); margin-top: 72px; }
+.fk-dialoog--zoek > .fk-dialoog__lijf { max-height: 56dvh; overscroll-behavior: contain; }
+.fk-zoekveld { min-height: 56px; padding: 0 var(--fk-r2) 0 var(--fk-r4); display: flex; align-items: center; gap: var(--fk-r3); border-bottom: 1px solid var(--fk-lijn); }
+.fk-zoekveld:has(> .fk-zoekveld__invoer:focus) { box-shadow: var(--fk-streep-onder); }
+.fk-zoekveld__invoer { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; outline: none; background: transparent; color: var(--fk-tekst); font: inherit; font-size: 16px; }
+.fk-zoekveld__invoer::placeholder { color: var(--fk-tekst-zacht); opacity: 1; }
+.fk-zoekveld > .fk-knop .fk-icoon { display: none; }                /* met een toetsenbord staat er Esc, met een vinger een kruis */
+.fk-zoekgroep + .fk-zoekgroep { border-top: 1px solid var(--fk-lijn); }
+.fk-zoekgroep__kop { padding: var(--fk-r3) var(--fk-r4) var(--fk-r1); font-size: var(--fk-t-s); font-weight: 600; line-height: 18px; color: var(--fk-tekst-zacht); }
+.fk-zoekregel { min-height: 44px; padding: var(--fk-r2) var(--fk-r4); display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--fk-lijn); color: var(--fk-tekst); line-height: 20px; text-decoration: none; cursor: pointer; }
+.fk-zoekgroep__kop + .fk-zoekregel { border-top: 0; }
+.fk-zoekregel:hover { background: var(--fk-inzet); }
+.fk-zoekregel[aria-selected="true"] { background: var(--fk-keuze); box-shadow: var(--fk-streep-links); }
+.fk-zoekregel__tekst { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.fk-zoekregel__sub, .fk-zoekregel__bij { color: var(--fk-tekst-zacht); }
+.fk-zoekregel__sub { display: block; font-weight: 400; }
+.fk-zoekregel__bij { flex: none; max-width: 45%; text-align: right; }
+.fk-zoekregel > .fk-icoon { margin-inline: 5px; }                  /* even breed als letters van een klant */
+.fk-zoekmelding { padding: 14px var(--fk-r4); color: var(--fk-tekst-zacht); line-height: 20px; }
+.fk-zoeklijst:not([hidden]) + .fk-zoekmelding { padding-block: 10px; border-top: 1px solid var(--fk-lijn); }
+
+/* Lade rechts: het paneel van de assistent */
+.fk-dialoog--lade { width: min(380px, 100vw); height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) 0; border-radius: var(--fk-hoek-l) 0 0 var(--fk-hoek-l); }
+.fk-dialoog--lade .fk-dialoog__kop > .fk-icoon { color: var(--fk-accent); }
+/* Kolom rechts: dezelfde assistent vanaf 1280 px, naast de pagina. Een rechtstreeks kind van fk-schil. Smaller is het de lade hierboven. */
+.fk-assistentkolom { display: none; }
+@media screen and (min-width: 1280px) {
+  .fk-assistentkolom {
+    grid-row: 2; grid-column: 2 / -1; justify-self: end; z-index: 30; width: var(--fk-rechts); min-height: 0; margin-right: var(--fk-r2); overflow: hidden;
+    display: grid; grid-template-rows: auto minmax(0, 1fr); border-left: 1px solid var(--fk-lijn-2); border-radius: 0 var(--fk-hoek-l) var(--fk-hoek-l) 0; background: var(--fk-vlak);
+  }
+  .fk-assistentkolom:focus, .fk-assistentkolom > .fk-dialoog__lijf:focus { outline: none; }   /* tabindex=-1: een klik op tekst houdt de focus in de kolom */
+  .fk-assistentkolom > .fk-dialoog__kop { min-height: var(--fk-kop); padding-left: var(--fk-r4); }
+  .fk-assistentkolom > .fk-dialoog__kop > .fk-icoon { color: var(--fk-accent); }
+  .fk-assistentkolom > .fk-dialoog__lijf { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .fk-assistentkolom .fk-dialoog__inhoud { padding: var(--fk-r3) var(--fk-r4) var(--fk-r4); overflow: visible; }
+  /* Open: het blad houdt de plek vrij, ook op een pagina zonder rechterkolom. Heeft de pagina er een, dan wijkt die zolang. */
+  .fk-schil:has(> .fk-assistentkolom:not([hidden])) > .fk-blad { grid-row: 2; grid-column: 2 / -1; grid-template-columns: var(--fk-links) minmax(0, 1fr) var(--fk-rechts); }
+  .fk-schil--geen-links:has(> .fk-assistentkolom:not([hidden])) > .fk-blad { grid-template-columns: minmax(0, 1fr) var(--fk-rechts); }
+  .fk-schil:has(> .fk-assistentkolom:not([hidden])) .fk-rechts:not(.fk-rechts--blijft) { display: none; }
+  .fk-schil:not(.fk-schil--geen-rechts, :has(.fk-rechts--blijft)):has(> .fk-assistentkolom:not([hidden])) .fk-wissel-rechts { display: inline-flex; }   /* de weg terug */
+  .fk-schil--stuk > .fk-assistentkolom { width: var(--fk-rechts-stuk); }
+  .fk-schil--stuk:has(> .fk-assistentkolom:not([hidden])) > .fk-blad { grid-template-columns: var(--fk-links) minmax(0, 1fr) var(--fk-rechts-stuk); }
+  .fk-schil--stuk.fk-schil--geen-links:has(> .fk-assistentkolom:not([hidden])) > .fk-blad { grid-template-columns: minmax(0, 1fr) var(--fk-rechts-stuk); }
+  /* fk-rechts--blijft: de hoofdknop legt vast wat hier staat. Dan blijft de kolom, met de assistent eronder: niemand legt vast wat hij niet ziet. */
+  .fk-schil:has(.fk-rechts--blijft) > .fk-assistentkolom { align-self: end; height: 50%; border-top: 1px solid var(--fk-lijn-2); border-top-right-radius: 0; }
+  .fk-schil:has(> .fk-assistentkolom:not([hidden])) .fk-rechts--blijft { max-height: 50%; }
+  .fk-schil:has(> .fk-assistentkolom:not([hidden])) .fk-rechts--blijft:has(> .fk-rechts__vast) > :not(.fk-rechts__vast) { display: none; }
+}
+/* Vaste vraag met zijn antwoord eronder */
+.fk-vraag { border: 1px solid var(--fk-lijn-2); border-radius: var(--fk-hoek); overflow: clip; }
+.fk-vraag__knop { width: 100%; min-height: 44px; padding: var(--fk-r2) var(--fk-r3); display: flex; align-items: center; justify-content: space-between; gap: var(--fk-r2); border: 0; border-radius: var(--fk-hoek); background: transparent; color: var(--fk-tekst); font: inherit; font-weight: 600; line-height: 20px; text-align: left; cursor: pointer; }
+.fk-vraag__knop:hover { background: var(--fk-inzet); }
+.fk-vraag__knop:focus-visible { outline-offset: -2px; }
+.fk-vraag__knop[aria-expanded="true"] > .fk-icoon { transform: rotate(180deg); }
+.fk-vraag__antwoord { border-top: 1px solid var(--fk-lijn); }
+.fk-vraag__antwoord > p { padding: 10px var(--fk-r3); line-height: 20px; }
+.fk-vraag__antwoord > .fk-lijst { border-top: 1px solid var(--fk-lijn); }
+.fk-vraag__antwoord > .fk-lijst + p { border-top: 1px solid var(--fk-lijn); }
+.fk-vraag__antwoord .fk-lijst__item { padding-inline: var(--fk-r3); }
+.fk-vraag__antwoord > .fk-strook { border-radius: 0; padding-inline: var(--fk-r3); }
+
 /* Over wie gaat het: naam en KvK groot in een bevestiging */
 .fk-wie { padding: 14px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 var(--fk-r3); border: 1px solid var(--fk-lijn-2); border-radius: var(--fk-hoek); }
 .fk-wie__naam { display: block; font-size: var(--fk-kop-l); font-weight: 700; line-height: 26px; overflow-wrap: anywhere; }
@@ -490,6 +567,11 @@ html:has(.fk-dialoog[open]) { overflow: hidden; }
 .fk-pop__item:focus-visible { outline-offset: -3px; }
 .fk-pop__item[aria-current] { background: var(--fk-keuze); }
 .fk-pop__item[aria-disabled="true"] { color: var(--fk-tekst-zacht); cursor: not-allowed; }
+.fk-pop__lijst > li > .fk-pop__item { border-top: 1px solid var(--fk-lijn); }
+.fk-pop__teken { flex: none; width: 24px; display: grid; place-items: center; }
+.fk-pop__tekst { min-width: 0; line-height: 20px; overflow-wrap: anywhere; }
+.fk-pop__naam { display: block; font-weight: 700; }
+.fk-pop--meldingen { width: 360px; }
 .fk-pop__voet { padding: 10px 14px; display: flex; justify-content: space-between; gap: var(--fk-r2); border-top: 1px solid var(--fk-lijn); }
 
 .fk-toast { position: fixed; left: 50%; bottom: 70px; z-index: 50; width: max-content; max-width: calc(100vw - 32px); min-height: 44px; padding: var(--fk-r1) var(--fk-r2) var(--fk-r1) 14px; display: flex; align-items: center; gap: var(--fk-r3); border-radius: var(--fk-hoek); background: var(--fk-tekst); color: var(--fk-vlak); box-shadow: var(--fk-schaduw); transform: translateX(-50%); --fk-focus: var(--fk-vlak); --fk-knop-hover: transparent; }
@@ -519,7 +601,9 @@ html:has(.fk-dialoog[open]) { overflow: hidden; }
   .fk-stappen { grid-auto-flow: row; }
 }
 @container fkmidden (max-width: 479px) { .fk-vorm { grid-template-columns: minmax(0, 1fr); } }
-/* Zoekknop: te weinig ruimte, dan alleen het vergrootglas; de tekst blijft voor de schermlezer */
+/* Zoekknop: eerst wijkt de bijzin ("klant of pagina"), dan ook het woord. De hele tekst blijft voor de schermlezer. */
+@container (max-width: 176px) { .fk-zoek__bij { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (min-width: 1024px) { @container (max-width: 226px) { .fk-zoek__bij { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } } }   /* hier staat ook de toets */
 @container (max-width: 110px) { .fk-zoek__tekst { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); } .fk-zoek .fk-toets { display: none; } .fk-zoek > .fk-icoon { margin-inline: auto; } }
 
 /* ---------- Onder 1280 px: de rechterkolom klapt in ---------- */
@@ -538,10 +622,20 @@ html:has(.fk-dialoog[open]) { overflow: hidden; }
   .fk-schil--stuk:not(.fk-schil--geen-links) .fk-wissel-links { display: inline-flex; margin-right: auto; }
   .fk-schil--stuk.is-links-open .fk-links { display: block; }
 }
-@media (max-width: 1100px) { .fk-boven .fk-toets, .fk-alleen-breed { display: none; } }
+/* Bovenbalk: zoeken krimpt vanzelf het eerst. Onder 1280 verdwijnt de toets van de assistent, onder 1100 ook zijn woord, onder 1024 elke toets. */
+@media (max-width: 1279px) { .fk-assistent .fk-toets { display: none; } }
+@media (max-width: 1100px) {
+  .fk-boven__sluit .fk-toets, .fk-alleen-breed { display: none; }
+  .fk-assistent__tekst { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+/* Breed genoeg: alles op één regel, en een lange klantnaam breekt binnen zijn eigen vak. Smaller gaat het gereedschap naar een tweede regel. */
+@media (min-width: 1024px) { .fk-boven { flex-wrap: nowrap; } .fk-klantkop { min-width: 190px; } }
+@media (min-width: 360px) { .fk-alleen-smal { display: none; } }
+@media (max-width: 359px) { .fk-assistent { display: none; } }   /* past niet: hij staat dan in het accountmenu */
 
 /* ---------- Onder 1024 px: ook de linkerkolom klapt in ---------- */
 @media (max-width: 1023px) {
+  .fk-boven .fk-toets { display: none; }
   .fk-blad, .fk-schil--geen-rechts > .fk-blad { grid-template-columns: minmax(0, 1fr); }
   .fk-links { position: absolute; inset: 0 auto 0 0; z-index: 20; width: min(264px, 100%); display: none; box-shadow: var(--fk-schaduw); }
   .fk-schil.is-links-open .fk-links { display: block; }
@@ -579,7 +673,11 @@ html:has(.fk-dialoog[open]) { overflow: hidden; }
   .fk-knop.fk-boven__sluit { width: 44px; margin: 0; padding: 0; justify-content: center; }
   .fk-boven__sluit > :not(.fk-icoon) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .fk-klantkop { flex: 1 1 0; min-width: calc(100% - 52px); margin: 0; }
-  .fk-boven__gereedschap { flex-basis: 0; }
+  .fk-boven__gereedschap { flex: 1 1 max-content; min-width: 0; flex-wrap: wrap; gap: 6px; }
+  .fk-boven__gereedschap .fk-zoek { flex: none; width: 44px; padding: 0; }
+  .fk-assistent__knop, .fk-bel { min-width: 44px; }
+  .fk-boven__tijdvak { padding-inline: var(--fk-r2); }
+  .fk-boven__tijdvak > .fk-icoon:first-child { display: none; }
   .fk-boven__gereedschap .fk-letters { width: 44px; height: 44px; }
   .fk-blad { grid-row: 2; margin: 0; border-radius: 0; }
   .fk-balk { grid-row: 3; grid-column: 1; min-height: 0; padding: 6px var(--fk-r2); }
@@ -602,7 +700,12 @@ html:has(.fk-dialoog[open]) { overflow: hidden; }
   .fk-toast { bottom: calc(120px + env(safe-area-inset-bottom)); }
   .fk-toegang__kaart { padding: var(--fk-r5); }
 }
-@media (hover: none), (max-width: 599px) { .fk-toast .fk-toets, .fk-dialoog .fk-knop .fk-toets { display: none; } }
+/* Zoeken op de telefoon: hoger, zodat er boven het toetsenbord meer regels passen */
+@media (max-width: 599px) {
+  .fk-dialoog--zoek { max-height: calc(100dvh - 24px); margin-top: var(--fk-r3); }
+  .fk-dialoog--lade { width: 100vw; border-radius: 0; }
+}
+@media (hover: none), (max-width: 599px) { .fk-zoekveld > .fk-knop .fk-icoon { display: block; } .fk-zoekveld .fk-toets { display: none; } .fk-toast .fk-toets, .fk-dialoog .fk-knop .fk-toets { display: none; } }
 
 /* Laag scherm, zoals bij 200 of 400 % zoom op een laptop */
 @media (max-height: 700px) { .fk-rail__delen { gap: 1px; padding-top: var(--fk-r1); } .fk-rail__delen .fk-rail__item { padding: 2px 0; } }
@@ -611,6 +714,10 @@ html:has(.fk-dialoog[open]) { overflow: hidden; }
   .fk-dialoog, .fk-dialoog--middel, .fk-dialoog--groot { height: fit-content; }
   .fk-dialoog[open] { display: block; overflow: auto; }
   .fk-dialoog__lijf, .fk-dialoog__inhoud, .fk-dialoog__zij { overflow: visible; }
+  .fk-dialoog--zoek { max-height: calc(100dvh - 24px); margin-top: var(--fk-r3); }
+  .fk-dialoog--zoek > .fk-dialoog__lijf { max-height: none; }
+  .fk-dialoog--zoek > .fk-zoekveld { position: sticky; top: 0; background: var(--fk-vlak); }
+  .fk-dialoog.fk-dialoog--lade { height: 100dvh; }
 }
 /* Klein en laag met een stuk: stuk en boeking onder elkaar in één kolom die schuift */
 @media (max-width: 699px) and (max-height: 700px) {
@@ -638,16 +745,16 @@ html:has(.fk-dialoog[open]) { overflow: hidden; }
 @media (forced-colors: active) {
   .fk-tabel tbody tr[aria-current="true"] > *, .fk-menu__item[aria-current], .fk-rail__item[aria-current] .fk-rail__teken,
   .fk-tijdvak__item:is([aria-pressed="true"], [aria-current]), .fk-segment__item:is([aria-pressed="true"], [aria-current]),
-  .fk-cijfer:is([aria-pressed="true"], [aria-current]), .fk-keus:has(:checked), .fk-pop__item[aria-current] {
+  .fk-cijfer:is([aria-pressed="true"], [aria-current]), .fk-keus:has(:checked), .fk-zoekregel[aria-selected="true"], .fk-pop__item[aria-current] {
     forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText;
   }
-  :is(.fk-tabel tbody tr[aria-current="true"] > *, .fk-menu__item[aria-current], .fk-rail__item[aria-current] .fk-rail__teken, .fk-tijdvak__item:is([aria-pressed="true"], [aria-current]), .fk-segment__item:is([aria-pressed="true"], [aria-current]), .fk-cijfer:is([aria-pressed="true"], [aria-current]), .fk-keus:has(:checked), .fk-pop__item[aria-current]) :not(input, svg *) { background: transparent; color: inherit; }
+  :is(.fk-tabel tbody tr[aria-current="true"] > *, .fk-menu__item[aria-current], .fk-rail__item[aria-current] .fk-rail__teken, .fk-tijdvak__item:is([aria-pressed="true"], [aria-current]), .fk-segment__item:is([aria-pressed="true"], [aria-current]), .fk-cijfer:is([aria-pressed="true"], [aria-current]), .fk-keus:has(:checked), .fk-zoekregel[aria-selected="true"], .fk-pop__item[aria-current]) :not(input, svg *) { background: transparent; color: inherit; }
   .fk-tabel tbody tr[aria-current="true"] > * .fk-tabel__sub { color: HighlightText; }
   .fk-rail__item[aria-current] .fk-rail__aantal { forced-color-adjust: none; color: HighlightText; }
   .fk-tabs__tab[aria-selected="true"] { border-bottom: 3px solid Highlight; }
   .fk-knop--hoofd:not([aria-disabled="true"], :disabled) { forced-color-adjust: none; border-color: ButtonText; background: ButtonText; color: ButtonFace; }
   .fk-knop:is([aria-disabled="true"], :disabled) { border-color: GrayText; color: GrayText; }
-  .fk-letters, .fk-appmerk, .fk-dialoog, .fk-pop, .fk-toast, .fk-status--vlak, .fk-blad, .fk-toegang__kaart, .fk-merkt { border: 1px solid CanvasText; }
+  .fk-letters, .fk-appmerk, .fk-dialoog, .fk-pop, .fk-assistent__reden, .fk-toast, .fk-status--vlak, .fk-blad, .fk-toegang__kaart, .fk-merkt { border: 1px solid CanvasText; }
   .fk-vink:is(:checked, :indeterminate), .fk-schakelaar:checked { forced-color-adjust: none; border-color: Highlight; background: Highlight; }
   .fk-vink:checked::before { border-color: HighlightText; }
   .fk-vink:indeterminate::before, .fk-schakelaar:checked::before { background: HighlightText; }

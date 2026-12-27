@@ -41,7 +41,7 @@ import 'finsera-ui/v2/components.css';
 | `fk-schil--stuk` | werkstuk: brede rechterkolom voor de boeking naast het stuk |
 | `is-links-open`, `is-rechts-open` op `fk-schil` | ingeklapte kolom is open (nooit allebei) |
 | `fk-midden--grond` | iets donkerder vlak, voor een scherm met panelen |
-| `fk-op-schil` | eigen vlak in de schilkleur: knoppen en focusrand krijgen de kleuren van de schil |
+| `fk-op-schil` | eigen vlak in de schilkleur: knoppen en focusrand krijgen de kleuren van de schil; samen met `fk-paneel__inhoud` ook de ondergrond |
 
 Wat er gebeurt op smallere schermen:
 
@@ -59,7 +59,7 @@ Wat er gebeurt op smallere schermen:
   <span class="fk-boven__kantoor">Demo Kantoor</span>
   <span class="fk-boven__datum fk-alleen-breed">maandag 19 januari 2026</span>   <!-- fk-alleen-breed: weg onder 1100 px -->
   <div class="fk-boven__gereedschap">
-    <button type="button" class="fk-zoek">[icoon]<span class="fk-zoek__tekst">Zoek klant</span><kbd class="fk-toets" aria-hidden="true">⌘K</kbd></button>
+    …zoeken, Assistent en bel: zie "Bovenbalk: zoeken, Assistent en bel"…
     <button type="button" class="fk-letters fk-letters--ik" popovertarget="account" aria-label="SV, account van S. de Vries">SV</button>
   </div>
 </header>
@@ -72,6 +72,8 @@ Wat er gebeurt op smallere schermen:
   <div class="fk-klantkop__tekst"><a class="fk-klantkop__naam" href="…">Demo Bedrijf A B.V.</a><span class="fk-klantkop__sub">KvK 00000001</span></div>
 </div>
 ```
+De volgorde in `fk-boven__gereedschap` ligt vast: tijdvak (alleen Boekassistent), zoeken, Assistent, bel, account. De precieze html staat onder "Bovenbalk: zoeken, Assistent en bel".
+
 **Rail**
 ```html
 <div class="fk-rail">
@@ -201,7 +203,7 @@ Is een cijfer onbekend, schrijf dan "nog niet gemeld" en geen 0.
 <span class="fk-appmerk fk-appmerk--s" data-merk="boekassistent" aria-hidden="true">[icoon]</span>
 <a class="fk-inapp" href="…"><span class="fk-appmerk fk-appmerk--s" data-merk="jaarrekening" aria-hidden="true">[icoon]</span>Openen in Jaarrekening</a>
 <span class="fk-letters" aria-hidden="true">DA</span>                                <!-- klant: vierkant -->
-<span class="fk-letters fk-letters--persoon" aria-hidden="true">SV</span>             <!-- persoon: rond; fk-letters--niemand: open plek; fk-letters--ik: jij, in de bovenbalk -->
+<span class="fk-letters fk-letters--persoon" aria-hidden="true">SV</span>             <!-- persoon: rond; fk-letters--niemand: open plek; fk-letters--ik: jij, in de bovenbalk; fk-letters--s: 26 px, in een lijst -->
 ```
 | Soort | Betekenis | Icoon in het voorbeeld |
 |---|---|---|
@@ -311,6 +313,178 @@ const opruimen = koppelPop(knop, pop);
 **Toast.** `<div class="fk-toast">Taak afgerond<button type="button" class="fk-knop fk-knop--stil">Ongedaan maken</button></div>` in een element met `role="status"` dat er al staat. `toast.js` hoort bij v1.
 
 **Schil op een smal scherm.** `koppelSchil(schil)` uit `finsera-ui/v2/schil.js`, of zet in Preact zelf `is-links-open` / `is-rechts-open` en `aria-expanded`.
+
+## Bovenbalk: zoeken, Assistent en bel
+
+Werkend voorbeeld: `v2/index.html#bovenbalk` (kantoor, met elke toestand) en `#stuk` (bij een klant). Er is geen aparte js-module: de vensters gebruiken `koppel`/`open`/`sluit` uit `v2/dialoog.js`, de bel gebruikt `v2/pop.js`, en de app houdt de toestand bij. `v2/voorbeeld.js` laat het gedrag zien, maar hoort niet bij de library.
+
+**Eerst weghalen in de app.** De library regelt nu zelf het inkrimpen. Een eigen regel van de app voor `flex-wrap`, `flex` of `min-width` op `fk-boven`, `fk-boven__gereedschap` of `fk-klantkop` moet weg, ook die voor de telefoon. Anders krimpt zoeken niet en schuift de balk opzij. Dat geldt ook voor regels die `fk-toets` in de bovenbalk of de letters van de klant verbergen.
+
+### De knoppen
+```html
+<div class="fk-boven__gereedschap">
+  <button type="button" class="fk-knop fk-boven__tijdvak" popovertarget="tijdvak" aria-haspopup="dialog">[calendar]<span class="fk-alleen-lezer">Tijdvak: </span>Q4 2025[chevron-down, fk-icoon--s]</button>
+  <button type="button" class="fk-zoek" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K">[search]<span class="fk-zoek__tekst">Zoek<span class="fk-zoek__bij"> klant of pagina</span></span><kbd class="fk-toets" aria-hidden="true">⌘K</kbd></button>
+  <span class="fk-assistent">
+    <button type="button" class="fk-knop fk-assistent__knop" aria-haspopup="dialog" aria-keyshortcuts="Meta+J Control+J">[sparkle]<span class="fk-assistent__tekst">Assistent</span><kbd class="fk-toets" aria-hidden="true">⌘J</kbd></button>
+  </span>
+  <button type="button" class="fk-knop fk-bel" popovertarget="meldingen" aria-haspopup="dialog" aria-label="Meldingen, 4 open">[bell]<span class="fk-bel__aantal" aria-hidden="true">4</span></button>
+  <button type="button" class="fk-letters fk-letters--ik" …>SV</button>
+</div>
+```
+- Splits de zoektekst altijd na "Zoek": de rest staat in `fk-zoek__bij`, met de spatie erin. `fk-zoek__bij` is " klant of pagina", " bij deze klant", " stuk of relatie" of " kantoor of pagina".
+- Buiten een Mac staat er `Ctrl K` en `Ctrl J` in de `fk-toets`.
+- `fk-boven__tijdvak`: het eerste icoon verdwijnt op de telefoon. Zet het direct in de knop.
+
+| Toestand van de bel | `aria-label` | `fk-bel__aantal` |
+|---|---|---|
+| er staat iets open | `Meldingen, 4 open` | `4` |
+| niets open | `Meldingen, niets open` | weglaten |
+| eerste keer laden | `Meldingen, worden geladen` | weglaten |
+| ophalen mislukt | `Meldingen, aantal onbekend` | `?` |
+
+**Assistent staat hier uit.** De knop blijft te focussen; de app vangt de klik af en opent niets.
+```html
+<span class="fk-assistent">   <!-- is-gemeld: reden blijft in beeld -->
+  <button type="button" class="fk-knop fk-assistent__knop" aria-disabled="true" aria-describedby="assistent-uit">[sparkle]<span class="fk-assistent__tekst">Assistent</span></button>
+  <span class="fk-assistent__reden" id="assistent-uit">De assistent staat hier uit</span>
+</span>
+```
+De css toont de reden bij aanwijzen en bij focus. Bij een klik, een tik of ⌘J zet de app `is-gemeld` een paar seconden op `fk-assistent` en leest een `role="status"` dezelfde zin voor. Laat `fk-assistent__reden` weg als de assistent aan staat.
+
+**Te smal voor Assistent.** Onder 360 px verdwijnt `fk-assistent`. Zet daarom in het accountmenu altijd ook dit; het verschijnt pas onder 360 px:
+```html
+<button type="button" class="fk-pop__item fk-alleen-smal">[sparkle]Assistent</button>   <!-- uit: aria-disabled="true" en de tekst "De assistent staat hier uit" -->
+```
+
+### Wat er wijkt
+| Breedte | Bovenbalk |
+|---|---|
+| vanaf 1024 px | alles op één regel. Zoeken krimpt als eerste: eerst de bijzin, dan het woord, dan blijft het vergrootglas. Daarna breekt een lange klantnaam binnen zijn eigen vak |
+| onder 1280 px | ⌘J weg; de assistent opent als lade in plaats van als kolom |
+| tot en met 1100 px | Assistent alleen als icoon, `fk-alleen-breed` weg |
+| onder 1024 px | geen enkele toets; past de klantnaam niet, dan gaat het gereedschap naar een tweede regel |
+| onder 600 px | alles 44 px; zoeken, Assistent en bel als icoon; de klant op de eerste regel, het gereedschap op de tweede |
+| onder 360 px | Assistent in het accountmenu |
+
+De tekst van een ingekrompen knop blijft voor de schermlezer bestaan. Een klantnaam wordt nooit afgekapt.
+
+### Zoekvenster
+```html
+<dialog class="fk-dialoog fk-dialoog--zoek" aria-label="Zoeken">
+  <div class="fk-zoekveld">[search]
+    <input class="fk-zoekveld__invoer" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="zoeklijst" aria-activedescendant="zr-0"
+      aria-label="Zoek klant of pagina" placeholder="Zoek klant of pagina" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" autofocus>
+    <button type="button" class="fk-knop fk-knop--stil fk-knop--icoon" data-sluit aria-label="Esc, zoeken sluiten"><kbd class="fk-toets" aria-hidden="true">Esc</kbd>[x]</button>
+  </div>
+  <div class="fk-dialoog__lijf">
+    <div class="fk-zoeklijst" id="zoeklijst" role="listbox" aria-label="Gevonden">            <!-- hidden zonder regels -->
+      <div class="fk-zoekgroep" role="group" aria-labelledby="zg-0">
+        <div class="fk-zoekgroep__kop" id="zg-0" role="presentation">Klanten</div>
+        <a class="fk-zoekregel" id="zr-0" role="option" aria-selected="true" tabindex="-1" href="…">
+          <span class="fk-letters fk-letters--s" aria-hidden="true">DA</span>
+          <span class="fk-zoekregel__tekst"><span class="fk-vet">Demo Bedrijf A B.V.</span><span class="fk-zoekregel__sub">KvK 00000001, Utrecht</span></span>
+          <span class="fk-zoekregel__bij">za 31-01</span></a>
+      </div>
+      <div class="fk-zoekgroep" role="group" aria-labelledby="zg-1"><div class="fk-zoekgroep__kop" id="zg-1" role="presentation">Pagina's</div>
+        <a class="fk-zoekregel" id="zr-1" role="option" aria-selected="false" tabindex="-1" href="…">[icoon]<span class="fk-zoekregel__tekst">Mijn werk</span></a></div>
+    </div>
+    <p class="fk-zoekmelding">En nog 3 klanten. Typ meer van de naam of het KvK-nummer.</p>     <!-- alleen als er meer is; altijd buiten de listbox -->
+  </div>
+  <div class="fk-strook"><span class="fk-strook__tekst">Je zoekt alleen bij deze klant. Voor een andere klant sluit je deze eerst.</span><button type="button" class="fk-knop fk-knop--klein">Klant sluiten</button></div>   <!-- alleen bij een klant, dan altijd -->
+  <p class="fk-alleen-lezer" role="status"></p>                                             <!-- staat er altijd; na 500 ms "3 gevonden" of "Niets gevonden" -->
+</dialog>
+```
+| Toestand | In `fk-dialoog__lijf` (listbox `hidden`, `aria-expanded="false"`, geen `aria-activedescendant`) |
+|---|---|
+| laden | drie keer `<div class="fk-skelet fk-skelet--rij" aria-hidden="true"><span class="fk-skelet"></span><span class="fk-skelet fk-skelet--kort"></span></div>`; de status zegt "Wordt geladen" |
+| leeg | `<p class="fk-zoekmelding">Niets gevonden.</p>`, bij een klant "Niets gevonden bij Demo Bedrijf A B.V." |
+| fout | `<div class="fk-strook fk-strook--blok" role="alert">[circle-minus]<span class="fk-strook__tekst">… ophalen is niet gelukt.</span><button type="button" class="fk-knop fk-knop--klein">Opnieuw proberen</button></div>` |
+| deels gelukt | de strook van fout boven de listbox, die gewoon zichtbaar blijft |
+
+Gedrag, in beide apps gelijk:
+- De focus blijft in het veld. Pijl omlaag en omhoog verzetten `aria-selected` en `aria-activedescendant` (rond) en schuiven de regel in beeld. Precies één regel heeft `aria-selected="true"`, of geen.
+- Zodra iemand typt is de eerste regel actief, behalve als er meer dan één klant gevonden is: dan is er nog geen actieve regel en zet Enter de eerste actief, zodat niemand per ongeluk de verkeerde klant opent. Enter op een actieve regel volgt de link. Negeer Enter bij `event.repeat` en `event.isComposing`.
+- Een regel is een echte link: ⌘klik opent een nieuw tabblad. Een gewone klik sluit het venster.
+- Bij sluiten is het veld leeg en gaat de focus naar de zoekknop. Volgt iemand een regel, dan gaat de focus naar de nieuwe pagina.
+- Esc sluit alleen het venster. De browser doet dat zelf, maar de toetsaanslag komt ook bij `document` aan: laat Klant sluiten hem negeren als er een `dialog[open]` was.
+
+### Meldingen
+```html
+<div class="fk-pop fk-pop--meldingen" id="meldingen" popover role="dialog" aria-label="Meldingen">
+  <h2 class="fk-pop__kop">Meldingen</h2>                                   <!-- bij een klant: "Meldingen van deze klant", ook in aria-label -->
+  <ul class="fk-pop__lijst">                                               <!-- hooguit 8 -->
+    <li><a class="fk-pop__item" href="…"><span class="fk-pop__teken">[icoon of fk-appmerk--s]</span><span class="fk-pop__tekst"><span class="fk-pop__naam">Lunchroom Proef</span>Taak te laat sinds 16-01: …</span></a></li>
+  </ul>
+  <a class="fk-pop__item" href="…"><span class="fk-pop__teken">[arrow-right]</span><span class="fk-pop__tekst">Alles in Mijn werk</span></a>   <!-- meer dan 8: "Nog 5 in Mijn werk" -->
+</div>
+```
+- Bij een klant staat er geen `fk-pop__naam`; de tekst zelf is dan `<span class="fk-vet">`. Over andere klanten hooguit: `<p class="fk-pop__voet fk-klein fk-zacht"><span>4 meldingen bij andere klanten. Je ziet ze na <b>Klant sluiten</b>.</span></p>`.
+- Leeg: `<p class="fk-pop__inhoud fk-zacht">Niets nieuws.</p>` of "Niets nieuws bij deze klant.".
+- Laden: `<p class="fk-alleen-lezer" role="status">Meldingen worden geladen</p>` met twee keer `fk-skelet--rij`, zoals bij zoeken.
+- Fout: dezelfde `fk-strook--blok` met `role="alert"` en *Opnieuw proberen*; nooit "Niets nieuws.".
+- Eén pop hoort bij één knop. Een klik op een regel sluit de pop.
+
+### Assistent
+
+De lade:
+```html
+<dialog class="fk-dialoog fk-dialoog--lade" aria-labelledby="as-t">
+  <div class="fk-dialoog__kop">[sparkle]<div class="fk-dialoog__koptekst"><h2 class="fk-dialoog__titel" id="as-t" tabindex="-1" autofocus>Assistent</h2></div>
+    <button type="button" class="fk-knop fk-knop--stil fk-knop--icoon" data-sluit aria-label="Assistent sluiten">[x]</button></div>
+  <div class="fk-dialoog__lijf"><div class="fk-dialoog__inhoud fk-stapel">
+    <p>Kent alleen Demo Bedrijf A B.V.</p>
+    <p class="fk-zacht fk-klein">Deze antwoorden komen uit je eigen gegevens, zonder AI. Zelf een vraag typen kan nog niet.</p>
+    <section class="fk-vraag">
+      <h3><button type="button" class="fk-vraag__knop" aria-expanded="true" aria-controls="v1">Wat wacht op mij?[chevron-down]</button></h3>
+      <div class="fk-vraag__antwoord" id="v1">                              <!-- hidden als aria-expanded="false" -->
+        <p class="fk-vet">3 taken en 5 voorstellen wachten op jou.</p>
+        <ul class="fk-lijst"><li><a class="fk-lijst__item" href="…"><span class="fk-lijst__tekst">5 voorstellen goedkeuren<span class="fk-lijst__sub">Demo Bedrijf C B.V.</span></span>[chevron-right]</a></li></ul>   <!-- hooguit 5 -->
+        <p><a class="fk-link" href="…">Alles in Mijn werk</a></p>
+      </div>
+    </section>
+    <p class="fk-alleen-lezer" role="status"></p>                           <!-- leest de eerste zin van het antwoord voor -->
+  </div></div>
+</dialog>
+```
+| Toestand van een antwoord | In `fk-vraag__antwoord` |
+|---|---|
+| leeg | `<p>Niets is te laat.</p>`, zonder lijst |
+| laden | twee keer `fk-skelet--rij`, en `<p class="fk-alleen-lezer">Antwoord wordt opgezocht</p>` |
+| fout | `fk-strook--blok` met `role="alert"` en *Opnieuw proberen* |
+
+Dezelfde inhoud heeft twee vormen. De app kiest er één met `matchMedia('(min-width: 1280px)')`; er staat er nooit meer dan één in de pagina. Deelt de assistent de kolom met `fk-rechts--blijft` (zie hieronder), dan is een scherm lager dan 700 px te klein voor allebei: kies daar ook de lade.
+
+| | Kolom, vanaf 1280 px | Lade, smaller en op de telefoon |
+|---|---|---|
+| element | `<aside class="fk-assistentkolom" aria-labelledby="as-t" tabindex="-1">`, een rechtstreeks kind van `fk-schil` | `<dialog class="fk-dialoog fk-dialoog--lade" aria-labelledby="as-t">` |
+| binnenin | `fk-dialoog__kop` en `fk-dialoog__lijf`, precies als hierboven | zoals hierboven |
+| modaal | nee: bovenbalk, pagina en actiebalk blijven helder en bruikbaar | ja, openen met `open()` |
+| knop | `aria-expanded`, en `aria-controls` zolang hij open is; geen `aria-haspopup` | `aria-haspopup="dialog"` |
+| sluiten | het kruis, nog eens de knop of ⌘J, of Esc met de focus in de kolom | Esc, het kruis, een klik ernaast of nog eens ⌘J |
+| link in een antwoord | de kolom blijft staan | de lade gaat dicht |
+| andere pagina van dezelfde klant | blijft staan; de antwoorden worden ververst | gaat dicht |
+
+```html
+<div class="fk-schil">…
+  <div class="fk-blad">…</div>
+  <aside class="fk-assistentkolom" id="assistent" aria-labelledby="as-t" tabindex="-1"> kop en lijf </aside>   <!-- dicht: weg, of hidden -->
+  <footer class="fk-balk">…</footer>
+</div>
+```
+- De css regelt de plek. De kolom ligt op de plek van de rechterkolom, onder de bovenbalk en boven de actiebalk. Heeft de pagina een `fk-rechts`, dan is die verborgen zolang de assistent open is; heeft de pagina er geen, dan wordt `fk-midden` smaller. De app hoeft `fk-schil--geen-rechts` niet aan te passen.
+- Legt de hoofdknop iets vast wat in de rechterkolom staat, zet dan `fk-rechts--blijft` op `fk-rechts`. De kolom blijft in de bovenste helft staan en schuift daar zelf; de assistent staat eronder. Zo legt niemand met ⌘Enter iets vast wat niet in beeld is. Is er een `fk-rechts__vast`, zoals de boeking bij een stuk, dan blijft alleen dat deel. Zet de klasse er ook bij het laden en bij een fout op, anders springt de assistent bij het bladeren. Geef `fk-rechts` zolang `tabindex="0"`: hij schuift dan ook als er niets in staat om naartoe te tabben.
+- Op andere pagina's komt `fk-wissel-rechts` in de actiebalk zolang de assistent op die plek staat. Een klik daarop sluit de assistent en zet de focus op `fk-rechts`.
+- `tabindex="-1"` op de kolom hoort erbij: zonder dat valt de focus na een klik op gewone tekst op de pagina, en telt Esc daarna voor Klant sluiten. Zet hem ook op `fk-dialoog__lijf`, dan schuiven de pijltjestoetsen de tekst na zo'n klik.
+- Openen zet de focus op de kop (`preventScroll`). Sluiten door de gebruiker zet hem op de assistentknop, of op het account als die knop niet zichtbaar is (`checkVisibility()`).
+- Esc in de kolom roept `preventDefault()` aan. Klant sluiten en andere luisteraars laten een toets met `defaultPrevented` met rust. Staat de focus op de pagina, dan doet Esc wat hij daar altijd doet.
+- De kolom is geen `dialog[open]`: J, K, N, pijltjes, ⌘Enter en ⌘K van de pagina werken door.
+- Bij klantwissel, bij Klant sluiten en op een scherm waar de assistent uit staat gaan beide vormen dicht, zonder de focus te verzetten, en worden de antwoorden gewist.
+- Verandert het venster van breedte over de 1280 px, dan gaat wat open is over in de andere vorm, met dezelfde vragen open. Eén uitzondering: wordt het smaller terwijl de focus niet in de kolom staat, dan gaat de assistent dicht. Anders schuift er een lade over het veld waarin iemand typt. Onthoud daarvoor de laatste `focusin`: de stijl verbergt de kolom voordat `change` komt, en dan is `document.activeElement` al leeg.
+- Een open pop (`:popover-open`) gaat dicht als de assistent opent; anders ligt de bel over de kolom.
+
+### Toetsen
+⌘K en ⌘J (Ctrl op Windows) werken ook in een invoerveld, maar niet met Shift of Alt, niet bij `event.repeat` en niet als er een ander `dialog[open]` is. Roep altijd `preventDefault()` aan als de toets iets doet. Een open pop sluit vanzelf als een dialoog opent. J en K zonder ⌘ of Ctrl blijven van de pagina.
 
 ## Document naast de boeking
 
