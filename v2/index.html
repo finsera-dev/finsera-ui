@@ -21,7 +21,9 @@
     <span class="fk-boven__hoek"><span class="fk-appmerk fk-appmerk--l" data-merk="kantoor" aria-hidden="true"><i data-lucide="layers" class="fk-icoon"></i></span></span>
     <span class="fk-boven__kantoor">Demo Kantoor</span><span class="fk-boven__datum fk-alleen-breed">maandag 19 januari 2026</span>
     <div class="fk-boven__gereedschap">
-      <button type="button" class="fk-zoek"><i data-lucide="search" class="fk-icoon"></i><span class="fk-zoek__tekst">Zoek klant</span><kbd class="fk-toets" aria-hidden="true">⌘K</kbd></button>
+      <button type="button" class="fk-zoek" data-zoek="kantoor" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K"><i data-lucide="search" class="fk-icoon"></i><span class="fk-zoek__tekst">Zoek<span class="fk-zoek__bij"> klant of pagina</span></span><kbd class="fk-toets" aria-hidden="true">⌘K</kbd></button>
+      <span class="fk-assistent"><button type="button" class="fk-knop fk-assistent__knop" data-assistent aria-haspopup="dialog" aria-keyshortcuts="Meta+J Control+J"><i data-lucide="sparkle" class="fk-icoon"></i><span class="fk-assistent__tekst">Assistent</span><kbd class="fk-toets" aria-hidden="true">⌘J</kbd></button></span>
+      <button type="button" class="fk-knop fk-bel" id="knop-bel-a" popovertarget="pop-bel-a" aria-haspopup="dialog" aria-label="Meldingen, 4 open"><i data-lucide="bell" class="fk-icoon"></i><span class="fk-bel__aantal" aria-hidden="true">4</span></button>
       <button type="button" class="fk-letters fk-letters--ik" id="knop-account-a" popovertarget="pop-account" aria-haspopup="dialog" aria-label="SV, account van S. de Vries">SV</button>
     </div>
   </header>
@@ -43,6 +45,7 @@
       <a class="fk-menu__item" href="#tabel"><span>Tabel</span></a>
       <a class="fk-menu__item" href="#lijsten"><span>Lijsten en kenmerken</span></a>
       <a class="fk-menu__item" href="#velden"><span>Velden</span></a>
+      <a class="fk-menu__item" href="#bovenbalk"><span>Bovenbalk</span></a>
       <a class="fk-menu__item" href="#vensters"><span>Vensters</span></a>
       <a class="fk-menu__item" href="#tabs"><span>Tabs en keuzes</span></a>
       <a class="fk-menu__item" href="#leeg"><span>Leeg, fout en laden</span></a>
@@ -217,6 +220,28 @@
               <div class="fk-sleepvlak fk-vorm__breed"><span class="fk-vet">Sleep stukken hierheen</span><span class="fk-zacht">Pdf of foto, hooguit 20 MB per stuk</span><button type="button" class="fk-knop">Bestanden kiezen</button></div>
             </div></div></div>
         </section>
+        <section class="fk-stapel" id="bovenbalk" aria-labelledby="bovenbalk-t">
+          <h2 class="fk-kop__titel" id="bovenbalk-t">Bovenbalk: zoeken, assistent en meldingen</h2>
+          <p class="fk-zacht">Laden, leeg en fout zijn nooit hetzelfde. Kies boven een andere app of een ander thema.</p>
+          <div class="fk-paneel">
+            <div class="fk-paneel__kop"><h3 class="fk-paneel__titel">Zoekvenster</h3></div>
+            <div class="fk-paneel__inhoud"><div class="fk-rij fk-rij--breekt">
+              <button type="button" class="fk-knop" data-zoek="kantoor">Op kantoor</button>
+              <button type="button" class="fk-knop" data-zoek="klant">Bij een klant</button>
+              <button type="button" class="fk-knop" data-zoek="kantoor" data-stand="leeg">Niets gevonden</button>
+              <button type="button" class="fk-knop" data-zoek="kantoor" data-stand="laden">Aan het laden</button>
+              <button type="button" class="fk-knop" data-zoek="kantoor" data-stand="fout">Laden mislukt</button>
+            </div></div>
+          </div>
+          <h3 class="fk-paneel__titel">Assistent en bel</h3>
+          <div class="fk-paneel__inhoud fk-op-schil"><div class="fk-rij fk-rij--breekt">
+            <span class="fk-assistent"><button type="button" class="fk-knop fk-assistent__knop" data-assistent aria-haspopup="dialog"><i data-lucide="sparkle" class="fk-icoon"></i><span class="fk-assistent__tekst">Assistent</span></button></span>
+            <button type="button" class="fk-knop fk-bel" id="bel-leeg" popovertarget="pop-bel-leeg" aria-haspopup="dialog" aria-label="Meldingen, niets open"><i data-lucide="bell" class="fk-icoon"></i></button>
+            <button type="button" class="fk-knop fk-bel" id="bel-laden" popovertarget="pop-bel-laden" aria-haspopup="dialog" aria-label="Meldingen, worden geladen"><i data-lucide="bell" class="fk-icoon"></i></button>
+            <button type="button" class="fk-knop fk-bel" id="bel-fout" popovertarget="pop-bel-fout" aria-haspopup="dialog" aria-label="Meldingen, aantal onbekend"><i data-lucide="bell" class="fk-icoon"></i><span class="fk-bel__aantal" aria-hidden="true">?</span></button>
+            <span class="fk-assistent" id="assistent-uit"><button type="button" class="fk-knop fk-assistent__knop" aria-disabled="true" aria-describedby="assistent-reden"><i data-lucide="sparkle" class="fk-icoon"></i><span class="fk-assistent__tekst">Assistent</span></button><span class="fk-assistent__reden" id="assistent-reden">De assistent staat hier uit</span></span>
+          </div></div>
+        </section>
         <section class="fk-stapel" id="vensters" aria-labelledby="vensters-t">
           <h2 class="fk-kop__titel" id="vensters-t">Vensters</h2>
           <p class="fk-zacht">Native dialog en popover.</p>
@@ -259,6 +284,7 @@
       <div role="tabpanel" id="rp2" aria-labelledby="r2" tabindex="0" hidden><section class="fk-rechts__sectie"><p>Nog geen verloop.</p></section></div>
     </aside>
   </div>
+  <aside class="fk-assistentkolom" id="kolom-assistent-kantoor" aria-labelledby="assistent-kantoor-t" tabindex="-1" hidden></aside>
   <footer class="fk-balk" aria-label="Handelingen">
     <button type="button" class="fk-knop fk-knop--stil fk-knop--icoon fk-wissel-links" data-fk-wissel="links" aria-controls="links" aria-expanded="false" aria-label="Menu"><i data-lucide="list" class="fk-icoon"></i></button>
     <span class="fk-balk__stand">3 klanten</span>
@@ -276,9 +302,11 @@
   <header class="fk-boven">
     <a class="fk-knop fk-boven__sluit" href="#onderdelen"><i data-lucide="chevron-left" class="fk-icoon"></i><span>Klant sluiten</span></a>
     <div class="fk-klantkop"><span class="fk-letters" aria-hidden="true">DA</span><div class="fk-klantkop__tekst"><a class="fk-klantkop__naam" href="#onderdelen">Demo Bedrijf A B.V.</a><span class="fk-klantkop__sub">KvK 00000001</span></div></div>
-    <button type="button" class="fk-knop">2025<i data-lucide="chevron-down" class="fk-icoon"></i></button>
     <div class="fk-boven__gereedschap">
-      <button type="button" class="fk-zoek"><i data-lucide="search" class="fk-icoon"></i><span class="fk-zoek__tekst">Zoek stuk</span><kbd class="fk-toets" aria-hidden="true">⌘K</kbd></button>
+      <button type="button" class="fk-knop fk-boven__tijdvak"><i data-lucide="calendar" class="fk-icoon"></i><span class="fk-alleen-lezer">Tijdvak: </span>Q4 2025<i data-lucide="chevron-down" class="fk-icoon fk-icoon--s"></i></button>
+      <button type="button" class="fk-zoek" data-zoek="klant" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K"><i data-lucide="search" class="fk-icoon"></i><span class="fk-zoek__tekst">Zoek<span class="fk-zoek__bij"> stuk of relatie</span></span><kbd class="fk-toets" aria-hidden="true">⌘K</kbd></button>
+      <span class="fk-assistent"><button type="button" class="fk-knop fk-assistent__knop" data-assistent aria-haspopup="dialog" aria-keyshortcuts="Meta+J Control+J"><i data-lucide="sparkle" class="fk-icoon"></i><span class="fk-assistent__tekst">Assistent</span><kbd class="fk-toets" aria-hidden="true">⌘J</kbd></button></span>
+      <button type="button" class="fk-knop fk-bel" id="knop-bel-b" popovertarget="pop-bel-b" aria-haspopup="dialog" aria-label="Meldingen, 2 open"><i data-lucide="bell" class="fk-icoon"></i><span class="fk-bel__aantal" aria-hidden="true">2</span></button>
       <button type="button" class="fk-letters fk-letters--ik" id="knop-account-b" popovertarget="pop-account" aria-haspopup="dialog" aria-label="SV, account van S. de Vries">SV</button>
     </div>
   </header>
@@ -311,7 +339,7 @@
         </article>
       </div>
     </main>
-    <aside class="fk-rechts" id="boeking" aria-label="Boeking">
+    <aside class="fk-rechts fk-rechts--blijft" id="boeking" aria-label="Boeking">
       <div class="fk-rechts__vast">
         <section class="fk-rechts__sectie fk-rechts__sectie--bij"><dl class="fk-kenmerken"><dt>Relatie</dt><dd>Drukkerij Voorbeeld B.V.</dd><dt>Periode</dt><dd><span class="fk-nr">3</span> 11</dd></dl></section>
         <section class="fk-rechts__sectie"><h2 class="fk-rechts__titel" id="jp">Journaalpost</h2>
@@ -323,6 +351,7 @@
       <div role="tabpanel" id="sp2" aria-labelledby="s2" tabindex="0" hidden><section class="fk-rechts__sectie"><p>Binnengekomen op 15-11-2025</p></section></div>
     </aside>
   </div>
+  <aside class="fk-assistentkolom" id="kolom-assistent-klant" aria-labelledby="assistent-klant-t" tabindex="-1" hidden></aside>
   <footer class="fk-balk" aria-label="Handelingen">
     <button type="button" class="fk-knop fk-knop--stil fk-knop--icoon fk-wissel-links" data-fk-wissel="links" aria-controls="wachtrij" aria-expanded="false" aria-label="Wachtrij"><i data-lucide="list" class="fk-icoon"></i></button>
     <span class="fk-balk__stand">Stuk 3 van 4</span>
@@ -358,9 +387,72 @@
 </div>
 <div class="fk-pop" id="pop-account" popover role="dialog" aria-label="Account">
   <p class="fk-pop__kop">S. de Vries</p>
-  <a class="fk-pop__item" href="#onderdelen"><i data-lucide="user" class="fk-icoon"></i>Mijn account</a><a class="fk-pop__item" href="#inloggen"><i data-lucide="log-out" class="fk-icoon"></i>Uitloggen</a>
+  <a class="fk-pop__item" href="#onderdelen"><i data-lucide="user" class="fk-icoon"></i>Mijn account</a><button type="button" class="fk-pop__item fk-alleen-smal" data-assistent><i data-lucide="sparkle" class="fk-icoon"></i>Assistent</button><a class="fk-pop__item" href="#inloggen"><i data-lucide="log-out" class="fk-icoon"></i>Uitloggen</a>
+</div>
+<div class="fk-pop fk-pop--meldingen" id="pop-bel-a" popover role="dialog" aria-label="Meldingen">
+  <h2 class="fk-pop__kop">Meldingen</h2>
+  <ul class="fk-pop__lijst">
+    <li><a class="fk-pop__item" href="#lijsten"><span class="fk-pop__teken"><i data-lucide="triangle-alert" class="fk-icoon"></i></span><span class="fk-pop__tekst"><span class="fk-pop__naam">Lunchroom Proef</span>Taak te laat sinds 16-01: Kopie identiteitsbewijs opvragen</span></a></li>
+    <li><a class="fk-pop__item" href="#lijsten"><span class="fk-pop__teken"><i data-lucide="square-check" class="fk-icoon"></i></span><span class="fk-pop__tekst"><span class="fk-pop__naam">Kantoor</span>R. Visser gaf je een taak: Kwartaaloverleg voorbereiden</span></a></li>
+    <li><a class="fk-pop__item" href="#lijsten"><span class="fk-pop__teken"><span class="fk-appmerk fk-appmerk--s" data-merk="boekassistent" aria-hidden="true"><i data-lucide="receipt-text" class="fk-icoon"></i></span></span><span class="fk-pop__tekst"><span class="fk-pop__naam">Demo Bedrijf B B.V.</span>Een boeking naar Exact is mislukt</span></a></li>
+    <li><a class="fk-pop__item" href="#lijsten"><span class="fk-pop__teken"><span class="fk-appmerk fk-appmerk--s" data-merk="boekassistent" aria-hidden="true"><i data-lucide="receipt-text" class="fk-icoon"></i></span></span><span class="fk-pop__tekst"><span class="fk-pop__naam">Demo Bedrijf C B.V.</span>5 voorstellen wachten op je goedkeuring</span></a></li>
+  </ul>
+  <a class="fk-pop__item" href="#tabel"><span class="fk-pop__teken"><i data-lucide="arrow-right" class="fk-icoon"></i></span><span class="fk-pop__tekst">Alles in Mijn werk</span></a>
+</div>
+<div class="fk-pop fk-pop--meldingen" id="pop-bel-b" popover role="dialog" aria-label="Meldingen van deze klant">
+  <h2 class="fk-pop__kop">Meldingen van deze klant</h2>
+  <ul class="fk-pop__lijst">
+    <li><a class="fk-pop__item" href="#stuk"><span class="fk-pop__teken"><i data-lucide="triangle-alert" class="fk-icoon"></i></span><span class="fk-pop__tekst"><span class="fk-vet">Cloudopslag Fictief Ltd: mogelijk dubbel</span></span></a></li>
+    <li><a class="fk-pop__item" href="#stuk"><span class="fk-pop__teken"><i data-lucide="circle-minus" class="fk-icoon"></i></span><span class="fk-pop__tekst"><span class="fk-vet">Hovenier Proefland: verzenden naar Exact is mislukt</span></span></a></li>
+  </ul>
+  <p class="fk-pop__voet fk-klein fk-zacht"><span>4 meldingen bij andere klanten. Je ziet ze na <b>Klant sluiten</b>.</span></p>
+</div>
+<div class="fk-pop fk-pop--meldingen" id="pop-bel-leeg" popover role="dialog" aria-label="Meldingen">
+  <h2 class="fk-pop__kop">Meldingen</h2>
+  <p class="fk-pop__inhoud fk-zacht">Niets nieuws.</p>
+</div>
+<div class="fk-pop fk-pop--meldingen" id="pop-bel-laden" popover role="dialog" aria-label="Meldingen">
+  <h2 class="fk-pop__kop">Meldingen</h2>
+  <p class="fk-alleen-lezer" role="status">Meldingen worden geladen</p>
+  <div class="fk-skelet fk-skelet--rij" aria-hidden="true"><span class="fk-skelet"></span><span class="fk-skelet fk-skelet--kort"></span></div><div class="fk-skelet fk-skelet--rij" aria-hidden="true"><span class="fk-skelet"></span><span class="fk-skelet fk-skelet--kort"></span></div>
+</div>
+<div class="fk-pop fk-pop--meldingen" id="pop-bel-fout" popover role="dialog" aria-label="Meldingen">
+  <h2 class="fk-pop__kop">Meldingen</h2>
+  <div class="fk-strook fk-strook--blok" role="alert"><i data-lucide="circle-minus" class="fk-icoon"></i><span class="fk-strook__tekst">Meldingen ophalen is niet gelukt.</span><button type="button" class="fk-knop fk-knop--klein">Opnieuw proberen</button></div>
 </div>
 <div class="fk-pop" id="pop-meer" popover role="dialog" aria-label="Handelingen"><button type="button" class="fk-pop__item">Aanpassen</button><button type="button" class="fk-pop__item">Splitsen</button></div>
+
+<dialog class="fk-dialoog fk-dialoog--zoek" id="dlg-zoek" aria-label="Zoeken">
+  <div class="fk-zoekveld"><i data-lucide="search" class="fk-icoon"></i><input class="fk-zoekveld__invoer" id="zoekveld" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="zoeklijst" aria-label="Zoek klant of pagina" placeholder="Zoek klant of pagina" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" autofocus><button type="button" class="fk-knop fk-knop--stil fk-knop--icoon" data-sluit aria-label="Esc, zoeken sluiten"><kbd class="fk-toets" aria-hidden="true">Esc</kbd><i data-lucide="x" class="fk-icoon"></i></button></div>
+  <div class="fk-dialoog__lijf">
+    <div class="fk-zoeklijst" id="zoeklijst" role="listbox" aria-label="Gevonden" hidden></div>
+    <div id="zoek-stand"></div>
+  </div>
+  <div class="fk-strook" id="zoek-klantregel" hidden><span class="fk-strook__tekst">Je zoekt alleen bij deze klant. Voor een andere klant sluit je deze eerst.</span><button type="button" class="fk-knop fk-knop--klein" id="zoek-sluit-klant">Klant sluiten</button></div>
+  <p class="fk-alleen-lezer" role="status" id="zoek-zeg"></p>
+</dialog>
+<dialog class="fk-dialoog fk-dialoog--lade" id="dlg-assistent-kantoor" aria-labelledby="assistent-kantoor-t">
+  <div class="fk-dialoog__kop"><i data-lucide="sparkle" class="fk-icoon"></i><div class="fk-dialoog__koptekst"><h2 class="fk-dialoog__titel" id="assistent-kantoor-t" tabindex="-1" autofocus>Assistent</h2></div><button type="button" class="fk-knop fk-knop--stil fk-knop--icoon" data-sluit aria-label="Assistent sluiten"><i data-lucide="x" class="fk-icoon"></i></button></div>
+  <div class="fk-dialoog__lijf"><div class="fk-dialoog__inhoud fk-stapel">
+    <p>Kent de klanten waar je bij mag. Geen stukken of bedragen.</p>
+    <p class="fk-zacht fk-klein">Deze antwoorden komen uit je eigen gegevens, zonder AI. Zelf een vraag typen kan nog niet.</p>
+    <section class="fk-vraag"><h3><button type="button" class="fk-vraag__knop" aria-expanded="true" aria-controls="v1">Wat wacht op mij?<i data-lucide="chevron-down" class="fk-icoon"></i></button></h3><div class="fk-vraag__antwoord" id="v1"><p class="fk-vet">3 taken en 5 voorstellen wachten op jou.</p><ul class="fk-lijst"><li><a class="fk-lijst__item" href="#tabel"><span class="fk-lijst__tekst">5 voorstellen goedkeuren<span class="fk-lijst__sub">Demo Bedrijf C B.V.</span></span><i data-lucide="chevron-right" class="fk-icoon"></i></a></li><li><a class="fk-lijst__item" href="#tabel"><span class="fk-lijst__tekst">Kwartaaloverleg voorbereiden<span class="fk-lijst__sub">Kantoor, voor di 27-01</span></span><i data-lucide="chevron-right" class="fk-icoon"></i></a></li><li><a class="fk-lijst__item" href="#tabel"><span class="fk-lijst__tekst">Kopie identiteitsbewijs opvragen<span class="fk-lijst__sub">Lunchroom Proef, te laat</span></span><i data-lucide="chevron-right" class="fk-icoon"></i></a></li></ul><p><a class="fk-link" href="#tabel">Alles in Mijn werk</a></p></div></section>
+    <section class="fk-vraag"><h3><button type="button" class="fk-vraag__knop" aria-expanded="false" aria-controls="v2">Wat is te laat?<i data-lucide="chevron-down" class="fk-icoon"></i></button></h3><div class="fk-vraag__antwoord" id="v2" hidden><p>Niets is te laat.</p></div></section>
+    <section class="fk-vraag"><h3><button type="button" class="fk-vraag__knop" aria-expanded="false" aria-controls="v3">Welke klanten vragen aandacht?<i data-lucide="chevron-down" class="fk-icoon"></i></button></h3><div class="fk-vraag__antwoord" id="v3" hidden><div class="fk-strook fk-strook--blok" role="alert"><i data-lucide="circle-minus" class="fk-icoon"></i><span class="fk-strook__tekst">Ophalen is niet gelukt.</span><button type="button" class="fk-knop fk-knop--klein">Opnieuw proberen</button></div></div></section>
+    <p class="fk-alleen-lezer" role="status" data-zeg></p>
+  </div></div>
+</dialog>
+<dialog class="fk-dialoog fk-dialoog--lade" id="dlg-assistent-klant" aria-labelledby="assistent-klant-t">
+  <div class="fk-dialoog__kop"><i data-lucide="sparkle" class="fk-icoon"></i><div class="fk-dialoog__koptekst"><h2 class="fk-dialoog__titel" id="assistent-klant-t" tabindex="-1" autofocus>Assistent</h2></div><button type="button" class="fk-knop fk-knop--stil fk-knop--icoon" data-sluit aria-label="Assistent sluiten"><i data-lucide="x" class="fk-icoon"></i></button></div>
+  <div class="fk-dialoog__lijf"><div class="fk-dialoog__inhoud fk-stapel">
+    <p>Kent alleen Demo Bedrijf A B.V.</p>
+    <p class="fk-zacht fk-klein">Deze antwoorden komen uit je eigen gegevens, zonder AI. Zelf een vraag typen kan nog niet.</p>
+    <section class="fk-vraag"><h3><button type="button" class="fk-vraag__knop" aria-expanded="true" aria-controls="w1">Wat moet ik nog beoordelen?<i data-lucide="chevron-down" class="fk-icoon"></i></button></h3><div class="fk-vraag__antwoord" id="w1"><p class="fk-vet">2 stukken wachten op je oordeel.</p><ul class="fk-lijst"><li><a class="fk-lijst__item" href="#stuk"><span class="fk-lijst__tekst">Drukkerij Voorbeeld B.V.<span class="fk-lijst__sub">2025-0418, 14-11-2025</span></span><i data-lucide="chevron-right" class="fk-icoon"></i></a></li><li><a class="fk-lijst__item" href="#stuk"><span class="fk-lijst__tekst">Kantoorhuis Demo<span class="fk-lijst__sub">2025-0077, 21-11-2025</span></span><i data-lucide="chevron-right" class="fk-icoon"></i></a></li></ul></div></section>
+    <section class="fk-vraag"><h3><button type="button" class="fk-vraag__knop" aria-expanded="false" aria-controls="w2">Wat houdt goedkeuren tegen?<i data-lucide="chevron-down" class="fk-icoon"></i></button></h3><div class="fk-vraag__antwoord" id="w2" hidden><p>Niets houdt goedkeuren tegen.</p></div></section>
+    <section class="fk-vraag"><h3><button type="button" class="fk-vraag__knop" aria-expanded="false" aria-controls="w3">Wat is er nog niet naar het pakket?<i data-lucide="chevron-down" class="fk-icoon"></i></button></h3><div class="fk-vraag__antwoord" id="w3" hidden><p class="fk-alleen-lezer">Antwoord wordt opgezocht</p><div class="fk-skelet fk-skelet--rij" aria-hidden="true"><span class="fk-skelet"></span><span class="fk-skelet fk-skelet--kort"></span></div><div class="fk-skelet fk-skelet--rij" aria-hidden="true"><span class="fk-skelet"></span><span class="fk-skelet fk-skelet--kort"></span></div></div></section>
+    <p class="fk-alleen-lezer" role="status" data-zeg></p>
+  </div></div>
+</dialog>
 
 <dialog class="fk-dialoog" id="dlg-klein" aria-labelledby="dlg-klein-t" data-fk-bewaak>
   <form method="dialog" class="fk-dialoog__vorm">
