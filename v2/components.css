@@ -474,7 +474,7 @@ button.fk-letters { cursor: pointer; }
 }
 .fk-dialoog { width: min(480px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 40px); margin: auto; padding: 0; overflow: hidden; border: 0; border-radius: var(--fk-hoek-l); background: var(--fk-vlak); box-shadow: var(--fk-schaduw-dialoog); font: 400 var(--fk-t-m)/1.4 var(--fk-lettertype); }
 .fk-dialoog::backdrop { background: var(--fk-achter); }
-.fk-dialoog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.fk-dialoog[open] { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
 .fk-dialoog__vorm { display: contents; }
 .fk-dialoog--middel { width: min(720px, calc(100vw - 32px)); height: min(600px, calc(100dvh - 40px)); }
 .fk-dialoog--groot { width: min(920px, calc(100vw - 32px)); height: min(640px, calc(100dvh - 40px)); }

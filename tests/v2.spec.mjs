@@ -295,6 +295,17 @@ test('v2 zoeken: toetsen, actieve regel, voorlezen en focus terug', async ({ bro
   await klaar();
 });
 
+test('v2 zoeken: past op 320 px, ook in een breder lettertype', async ({ browser }) => {
+  // Een ander systeem meet het invoerveld breder; het venster mag daar niet van meegroeien.
+  const context = await browser.newContext({ viewport: { width: 320, height: 568 }, bypassCSP: true }); const page = await context.newPage();
+  await page.goto('/v2/index.html');
+  await page.addStyleTag({ content: '* { font-family: "Courier New", monospace !important; }' });
+  await page.evaluate(() => document.querySelector('#dlg-zoek').showModal());
+  const maat = await page.locator('#dlg-zoek').evaluate((d) => ({ inhoud: d.scrollWidth, venster: d.clientWidth }));
+  expect(maat.venster).toBeGreaterThan(200); expect(maat.inhoud).toBeLessThanOrEqual(maat.venster);
+  await context.close();
+});
+
 test('v2 zoeken: een fout is iets anders dan niets gevonden', async ({ browser }) => {
   const { page, klaar } = await naar(browser, 'bovenbalk');
   await page.click('#bovenbalk [data-stand=fout]');
